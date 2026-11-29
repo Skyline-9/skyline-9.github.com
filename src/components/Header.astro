@@ -1,23 +1,23 @@
 ---
-import { siteConfig } from "../data/site";
+import { BriefcaseIcon, CodeIcon, UserIcon } from "@phosphor-icons/react";
 
 const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
+  { href: "#about", label: "About", Icon: UserIcon },
+  { href: "#experience", label: "Experience", Icon: BriefcaseIcon },
+  { href: "#projects", label: "Projects", Icon: CodeIcon },
 ];
 ---
 
 <header id="header">
-  <nav class="page-content">
-    <a href="/" class="logo">
-      <img src="/favicon.png" alt={`${siteConfig.name} home`} width="32" height="32" />
-    </a>
+  <nav aria-label="Page sections">
     <ul>
       {
-        navLinks.map((link) => (
+        navLinks.map(({ href, label, Icon }) => (
           <li>
-            <a href={link.href}>{link.label}</a>
+            <a href={href}>
+              <Icon size={18} weight="bold" aria-hidden="true" />
+              {label}
+            </a>
           </li>
         ))
       }
@@ -26,157 +26,116 @@ const navLinks = [
 </header>
 
 <script>
-  const header = document.getElementById("header");
-  const navLinks = document.querySelectorAll("#header nav ul li a");
-  const heroHeight = window.innerHeight * 0.6;
-  const sections = ["about", "experience", "projects"];
-
-  function updateHeader() {
-    if (window.scrollY > heroHeight) {
-      header?.classList.add("visible");
-    } else {
-      header?.classList.remove("visible");
-    }
-  }
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#header nav a"));
+  const sections = navLinks.map((link) => document.getElementById(link.hash.slice(1)));
 
   function updateActiveNav() {
-    const scrollPosition = window.scrollY + window.innerHeight / 3;
-    let currentSection = "";
+    const readingLine = window.innerHeight / 3;
+    let currentSection = -1;
 
-    for (const sectionId of sections) {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        const rect = element.getBoundingClientRect();
-        const offsetTop = rect.top + window.scrollY;
-        if (scrollPosition >= offsetTop) {
-          currentSection = sectionId;
-        }
+    sections.forEach((section, index) => {
+      if (section && section.getBoundingClientRect().top <= readingLine) {
+        currentSection = index;
       }
-    }
+    });
 
-    navLinks.forEach((link) => {
-      const href = link.getAttribute("href");
-      if (href === `#${currentSection}`) {
-        link.classList.add("active");
+    navLinks.forEach((link, index) => {
+      if (index === currentSection) {
+        link.setAttribute("aria-current", "location");
       } else {
-        link.classList.remove("active");
+        link.removeAttribute("aria-current");
       }
     });
   }
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      updateHeader();
-      updateActiveNav();
-    },
-    { passive: true }
-  );
-
-  updateHeader();
+  window.addEventListener("scroll", updateActiveNav, { passive: true });
+  window.addEventListener("resize", updateActiveNav);
+  window.addEventListener("pageshow", updateActiveNav);
   updateActiveNav();
 </script>
 
 <style>
   header {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: max(0.75rem, env(safe-area-inset-top)) 0 auto;
     z-index: 100;
-    padding-block: 0.75rem;
-    background: var(--ctp-mocha-mantle);
-    border-bottom: 1px solid transparent;
-    transform: translateY(-100%);
-    transition:
-      transform 0.3s ease,
-      border-color 0.3s ease;
-  }
-
-  header.visible {
-    transform: translateY(0);
-    border-bottom-color: var(--ctp-mocha-surface2);
+    display: flex;
+    justify-content: center;
+    padding-inline: 0.5rem;
+    pointer-events: none;
   }
 
   nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    --glass-tint: var(--ctp-mocha-mantle);
+
+    pointer-events: auto;
+    padding: 0.25rem;
+    border: 1px solid rgba(205, 214, 244, 0.24);
+    border-radius: 999px;
+    background:
+      radial-gradient(ellipse at 28% 0%, rgba(205, 214, 244, 0.2), transparent 66%),
+      radial-gradient(ellipse at 94% 100%, rgba(116, 199, 236, 0.15), transparent 57%),
+      var(--glass-tint);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.38),
+      inset 0 -1px 2px rgba(180, 190, 254, 0.18),
+      0 4px 20px rgba(17, 17, 27, 0.4);
   }
 
-  header.visible nav {
-    opacity: 1;
-  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    nav {
+      --glass-tint: color-mix(in srgb, var(--ctp-mocha-crust) 78%, transparent);
 
-  .logo {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    transition: opacity 0.2s;
-  }
-
-  .logo img {
-    height: 32px;
-    width: auto;
-  }
-
-  .logo:hover {
-    opacity: 0.8;
+      -webkit-backdrop-filter: blur(10px) saturate(150%);
+      backdrop-filter: blur(10px) saturate(150%);
+    }
   }
 
   ul {
     display: flex;
-    gap: 2rem;
+    gap: 0.125rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  li a {
-    color: var(--ctp-mocha-subtext1);
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: color 0.2s;
-    position: relative;
-  }
-
-  li a::after {
-    content: "";
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: var(--ctp-mocha-sapphire);
-    transition: width 0.2s ease;
-  }
-
-  li a:hover {
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-inline: clamp(0.5rem, 2.2vw, 1rem);
+    border-radius: 999px;
     color: var(--ctp-mocha-text);
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
   }
 
-  li a:hover::after {
-    width: 100%;
+  a:hover,
+  a:focus-visible {
+    background-color: rgba(205, 214, 244, 0.12);
   }
 
-  li a.active {
+  a[aria-current="location"] {
     color: var(--ctp-mocha-peach);
+    background-color: rgba(250, 179, 135, 0.15);
+    box-shadow: inset 0 0 0 1px rgba(250, 179, 135, 0.26);
   }
 
-  li a.active::after {
-    width: 100%;
-    background: var(--ctp-mocha-peach);
+  a:focus-visible {
+    outline: 2px solid var(--ctp-mocha-sapphire);
+    outline-offset: -2px;
   }
 
-  @media (max-width: 640px) {
-    ul {
-      gap: 1rem;
-    }
-
-    li a {
-      font-size: 0.8rem;
+  @media (prefers-reduced-motion: reduce) {
+    a {
+      transition: none;
     }
   }
 </style>

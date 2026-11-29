@@ -485,7 +485,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(4.25rem + max(0.75rem, env(safe-area-inset-top)));
 }
 
 body {
@@ -695,6 +695,10 @@ body::before {
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   [data-animate].reveal-pending:not(:focus-within),
   .animate-fade-in-up,
   .animate-fade-in-down,

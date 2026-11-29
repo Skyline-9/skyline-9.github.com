@@ -1,0 +1,162 @@
+#hero {
+  --hero-background: var(--ctp-mocha-crust);
+  --alley-render-quality: standard;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: clamp(36rem, 90svh, 64rem);
+  padding-block: 5rem;
+  text-align: left;
+  background: var(--hero-background);
+}
+
+#hero .hero-copy {
+  position: relative;
+  width: 46%;
+  pointer-events: none;
+}
+
+#hero .hero-subtitle {
+  margin: 1rem 0 2rem;
+}
+
+#hero .scroll-down {
+  position: absolute;
+  inset: auto auto 1.4rem 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem;
+}
+
+#hero .street,
+#hero .framing {
+  position: absolute;
+  inset: 0;
+}
+
+#hero .framing {
+  container-type: size;
+  overflow: hidden;
+}
+
+#hero .photo {
+  position: absolute;
+  top: 94%;
+  right: 0;
+  width: max(66.667cqh, min(82cqw, 94cqh));
+  aspect-ratio: 2 / 3;
+  transform: translateY(-94%);
+}
+
+#hero .fog-mirror {
+  --fog-image: var(--fog-mirror-image);
+  --mirror-position: center;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: max(66%, calc(100% - 45svh));
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, black 54%, transparent);
+  background:
+    linear-gradient(100deg, rgb(10 14 28 / 44%), rgb(14 18 31 / 23%)),
+    var(--fog-image) var(--mirror-position) / cover;
+}
+
+#hero .photo::after,
+#hero .street::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+#hero .photo::after {
+  inset: 0;
+  background: linear-gradient(90deg, var(--hero-background), transparent 48%);
+}
+
+#hero .street::after {
+  inset: auto 0 0;
+  height: 8%;
+  background: linear-gradient(transparent, var(--ctp-mocha-base));
+}
+
+@media (min-width: 64rem) {
+  #hero .photo {
+    --alley-width: min(62cqw, 88cqh);
+    /* Anchor on the street so wider screens still show the pedestrians. */
+    inset: auto max(0px, calc(47cqw - var(--alley-width))) 0 auto;
+    width: var(--alley-width);
+    transform: none;
+  }
+
+  #hero .photo::after {
+    background: linear-gradient(
+      90deg,
+      var(--hero-background),
+      transparent 16% 84%,
+      var(--hero-background)
+    );
+  }
+
+  #hero .fog-mirror {
+    width: 48%;
+    mask-image: linear-gradient(90deg, black 35%, transparent);
+  }
+}
+
+@media (pointer: coarse) {
+  #hero {
+    --alley-render-quality: compact;
+  }
+}
+
+@media (max-width: 700px) {
+  #hero {
+    --alley-render-quality: compact;
+    --hero-art-height: min(40svh, 22rem);
+    min-height: 0;
+    padding-block: calc(var(--hero-art-height) + 0.5rem) 3.75rem;
+  }
+
+  #hero .hero-copy {
+    width: 100%;
+  }
+
+  #hero .hero-subtitle {
+    margin: 0.5rem 0 1rem;
+  }
+
+  #hero .scroll-down {
+    bottom: 0.4rem;
+  }
+
+  /* The photo crop and the fog behind the copy share an edge but size independently. */
+  #hero .framing {
+    bottom: auto;
+    height: var(--hero-art-height);
+    mask-image: linear-gradient(black calc(100% - min(3rem, 18%)), transparent);
+  }
+
+  #hero .photo {
+    inset: 50% 50% auto auto;
+    width: clamp(66.667cqh, 100cqw, 160cqh);
+    transform: translate(50%, -48%);
+  }
+
+  #hero .photo::after {
+    content: none;
+  }
+
+  #hero .fog-mirror {
+    --fog-image: var(--mobile-fog-mirror-image);
+    --mirror-position: center 63%;
+    inset: calc(var(--hero-art-height) - min(4rem, 24%)) 0 0;
+    width: auto;
+    mask-image: linear-gradient(0deg, black 70%, transparent);
+  }
+
+  #hero .street::after {
+    height: 13%;
+    background: linear-gradient(transparent, var(--hero-background));
+  }
+}

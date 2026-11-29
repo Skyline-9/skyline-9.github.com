@@ -1,6 +1,7 @@
 ---
 import Button from "./Button.astro";
 import NeonStreet from "./NeonStreet.astro";
+import "../styles/hero-layout.css";
 import { siteConfig } from "../data/site";
 import type { GetImageResult } from "astro";
 
@@ -11,7 +12,7 @@ interface Props {
 const { bgImage } = Astro.props;
 ---
 
-<div id="hero" class="hero-container">
+<div id="hero">
   <div class="page-content">
     <div class="hero-copy">
       <h1
@@ -441,24 +442,6 @@ const { bgImage } = Astro.props;
       movement 8s step-end infinite;
   }
 
-  .hero-container {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: grid;
-    align-items: center;
-    min-height: clamp(36rem, 90svh, 64rem);
-    padding-block: 5rem;
-    text-align: left;
-    background: var(--ctp-mocha-crust);
-  }
-
-  .hero-copy {
-    position: relative;
-    width: 46%;
-    pointer-events: none;
-  }
-
   .hero {
     margin: 0;
     font-size: clamp(3rem, 6.7vw, 7rem);
@@ -473,7 +456,6 @@ const { bgImage } = Astro.props;
 
   .hero-subtitle {
     max-width: 29ch;
-    margin: 1rem 0 2rem;
     color: var(--ctp-mocha-subtext1);
     font-size: clamp(1.05rem, 1.65vw, 1.45rem);
     line-height: 1.45;
@@ -491,33 +473,7 @@ const { bgImage } = Astro.props;
   }
 
   .scroll-down {
-    position: absolute;
-    bottom: 1.4rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 4;
     color: var(--ctp-mocha-subtext1);
-    padding: 0.4rem;
-  }
-
-  @media (max-width: 700px) {
-    .hero-container {
-      --hero-art-height: min(40svh, 22rem);
-      min-height: 0;
-      padding-block: calc(var(--hero-art-height) + 0.5rem) 3.75rem;
-    }
-
-    .hero-copy {
-      width: 100%;
-    }
-
-    .hero-subtitle {
-      margin: 0.5rem 0 1rem;
-    }
-
-    .scroll-down {
-      bottom: 0.4rem;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

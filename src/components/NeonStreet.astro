@@ -104,7 +104,8 @@ const fixtures = [
 
 <script>
   const street = document.querySelector<HTMLElement>("[data-neon-street]");
-  if (street) {
+  const framing = street?.querySelector(".framing");
+  if (street && framing) {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
@@ -112,7 +113,7 @@ const fixtures = [
         // The photograph and navigation links are available if the effects cannot start.
       });
     });
-    observer.observe(street);
+    observer.observe(framing);
   }
 
   async function startAlley(street: HTMLElement) {
@@ -124,7 +125,8 @@ const fixtures = [
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     );
 
-    const compact = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+    const compact =
+      getComputedStyle(street).getPropertyValue("--alley-render-quality").trim() === "compact";
     const canvas = street.querySelector("canvas")!;
     const context = canvas.getContext("webgl2", {
       antialias: !compact,
@@ -139,40 +141,6 @@ const fixtures = [
 </script>
 
 <style>
-  .street,
-  .framing,
-  canvas {
-    position: absolute;
-    inset: 0;
-  }
-  .street {
-    --night: var(--ctp-mocha-crust);
-    background: var(--night);
-  }
-  .framing {
-    container-type: size;
-    overflow: hidden;
-  }
-  .fog-mirror {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: max(66%, calc(100% - 45svh));
-    pointer-events: none;
-    --fog-image: var(--fog-mirror-image);
-    --mirror-position: center;
-    mask-image: linear-gradient(90deg, black 0% 54%, transparent 100%);
-    background:
-      linear-gradient(100deg, rgb(10 14 28 / 44%), rgb(14 18 31 / 23%)),
-      var(--fog-image) var(--mirror-position) / cover;
-  }
-  .photo {
-    position: absolute;
-    right: 0;
-    top: 94%;
-    transform: translateY(-94%);
-    width: max(66.667cqh, min(82cqw, 94cqh));
-    aspect-ratio: 2 / 3;
-  }
   .photo img,
   canvas {
     width: 100%;
@@ -183,10 +151,10 @@ const fixtures = [
     inset: 0;
     pointer-events: none;
   }
-  canvas {
-    pointer-events: none;
-  }
   .alley {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     visibility: hidden;
   }
   .photo[data-rendered] .alley {
@@ -210,65 +178,5 @@ const fixtures = [
   .fixture:focus-visible {
     outline: 2px solid var(--ctp-mocha-sky);
     outline-offset: 2px;
-  }
-  .photo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg, var(--night), transparent 48%);
-  }
-  .street::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 8%;
-    pointer-events: none;
-    background: linear-gradient(transparent, var(--ctp-mocha-base));
-  }
-  @media (min-width: 64rem) {
-    .fog-mirror {
-      width: 48%;
-      mask-image: linear-gradient(90deg, black 35%, transparent);
-    }
-    .photo {
-      --alley-width: min(62cqw, 88cqh);
-      width: var(--alley-width);
-      right: max(0px, calc(47cqw - var(--alley-width)));
-      /* Anchor on the street so wider screens still show the pedestrians. */
-      top: auto;
-      bottom: 0;
-      transform: none;
-    }
-    .photo::after {
-      background: linear-gradient(90deg, var(--night), transparent 16% 84%, var(--night));
-    }
-  }
-  @media (max-width: 700px) {
-    .street {
-      bottom: auto;
-      height: var(--hero-art-height);
-    }
-    .fog-mirror {
-      inset: auto 0 0;
-      width: auto;
-      height: 36%;
-      --fog-image: var(--mobile-fog-mirror-image);
-      --mirror-position: center 63%;
-      mask-image: linear-gradient(0deg, black 25%, transparent);
-    }
-    .photo {
-      width: clamp(66.667cqh, 100cqw, 160cqh);
-      right: 50%;
-      top: 50%;
-      transform: translate(50%, -48%);
-    }
-    .photo::after {
-      background: none;
-    }
-    .street::after {
-      height: 13%;
-      background: linear-gradient(transparent, var(--night));
-    }
   }
 </style>

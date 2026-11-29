@@ -1,10 +1,16 @@
 ---
+import { getImage } from "astro:assets";
+import type { GetImageResult } from "astro";
+import fogMirror from "../assets/images/alley-fog-mirror.webp";
 import lettering from "../assets/images/alley-sign-faces.webp?url";
 import { signs, lamps } from "../scripts/alley-fixtures";
+
 interface Props {
-  image: string;
+  image: GetImageResult;
 }
+
 const { image } = Astro.props;
+const fogImage = await getImage({ src: fogMirror, width: 800, format: "webp", quality: 70 });
 const fixtures = [
   ...signs.map(({ name, outline, href }, index) => {
     const xs = outline.map(([x]) => x),
@@ -41,7 +47,14 @@ const fixtures = [
 <div class="street" data-neon-street>
   <div class="framing">
     <div class="photo">
-      <img class="street-image" src={image} alt="" fetchpriority="high" draggable="false" />
+      <img
+        {...image.attributes}
+        class="street-image"
+        src={image.src}
+        srcset={image.srcSet.attribute}
+        alt=""
+        draggable="false"
+      />
       <img class="sign-lettering" src={lettering} alt="" draggable="false" />
       <canvas class="alley" aria-hidden="true"></canvas>
       {
@@ -65,7 +78,8 @@ const fixtures = [
       }
     </div>
   </div>
-  <div class="fog-mirror" aria-hidden="true"></div>
+  <div class="fog-mirror" aria-hidden="true" style={`--fog-mirror-image: url("${fogImage.src}")`}>
+  </div>
 </div>
 
 <script>
@@ -104,7 +118,7 @@ const fixtures = [
     mask-image: linear-gradient(90deg, black 0% 54%, transparent 100%);
     background:
       linear-gradient(100deg, rgb(10 14 28 / 44%), rgb(14 18 31 / 23%)),
-      url("../assets/images/alley-fog-mirror.webp") var(--mirror-position) / cover;
+      var(--fog-mirror-image) var(--mirror-position) / cover;
   }
   .photo {
     position: absolute;

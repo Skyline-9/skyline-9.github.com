@@ -1,4 +1,6 @@
 ---
+import { siteConfig } from "../data/site";
+
 const navLinks = [
   { href: "#about", label: "About" },
   { href: "#experience", label: "Experience" },
@@ -8,8 +10,8 @@ const navLinks = [
 
 <header id="header">
   <nav class="page-content">
-    <a href="#" class="logo">
-      <img src="/logo.svg" alt="Richard Luo logo" width="32" height="32" />
+    <a href="/" class="logo">
+      <img src="/favicon.png" alt={`${siteConfig.name} home`} width="32" height="32" />
     </a>
     <ul>
       {

@@ -1,9 +1,10 @@
 ---
 import NeonStreet from "./NeonStreet.astro";
 import { siteConfig } from "../data/site";
+import type { GetImageResult } from "astro";
 
 interface Props {
-  bgImage: string;
+  bgImage: GetImageResult;
 }
 
 const { bgImage } = Astro.props;

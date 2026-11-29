@@ -533,41 +533,14 @@ body::before {
    Scroll Reveal Animations
    ======================================== */
 [data-animate] {
-  opacity: 0;
-  transform: translateY(30px);
   transition:
     opacity 0.6s ease-out,
     transform 0.6s ease-out;
 }
 
-[data-animate].visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-[data-animate="fade-up"] {
+[data-animate].reveal-pending:not(:focus-within) {
+  opacity: 0;
   transform: translateY(40px);
-}
-
-[data-animate="fade-left"] {
-  transform: translateX(-40px);
-}
-
-[data-animate="fade-right"] {
-  transform: translateX(40px);
-}
-
-[data-animate="fade-left"].visible,
-[data-animate="fade-right"].visible {
-  transform: translateX(0);
-}
-
-[data-animate="scale"] {
-  transform: scale(0.9);
-}
-
-[data-animate="scale"].visible {
-  transform: scale(1);
 }
 
 /* Staggered animation delays */
@@ -722,7 +695,7 @@ body::before {
 
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  [data-animate],
+  [data-animate].reveal-pending:not(:focus-within),
   .animate-fade-in-up,
   .animate-fade-in-down,
   .animate-scale-in,

@@ -10,11 +10,7 @@ import me from "../assets/images/me.webp";
 import { siteConfig } from "../data/site";
 ---
 
-<div
-  id="about"
-  class="page-content cy-frame-wrapper my-20 overflow-visible"
-  data-animate="fade-up"
->
+<div id="about" class="page-content cy-frame-wrapper my-20 overflow-visible" data-animate="fade-up">
   <!-- HUD-style top bar (reference-style) -->
   <svg
     class="cy-frame-svg cy-hud-frame cy-hud-frame--top"
@@ -146,23 +142,18 @@ import { siteConfig } from "../data/site";
       <Image
         class="w-4/5 md:w-[30%] h-auto object-cover rounded-sm transition-all duration-300 mx-auto md:m-4"
         src={me}
-        alt="Richard Luo, Senior AI Modeling Engineer"
+        alt={`${siteConfig.name}, ${siteConfig.jobTitle}`}
         widths={[400, 800, 1200]}
         sizes="(max-width: 768px) 80vw, (max-width: 1200px) 30vw, 400px"
-        priority
       />
       <div class="w-[95%] md:w-[60%] mx-auto md:mx-0">
         <h2 class="about-title">About Me</h2>
         <hr class="border-[var(--ctp-mocha-surface2)]" />
         <div>
+          <p>{siteConfig.bio}</p>
           <p>
-            Hii! I'm Richard, a Senior AI Modeling Engineer at T-Mobile as the tech lead for the
-            Innovation Pod under the IntentCX program. I help translate cutting-edge research into
-            production-ready ML systems, and I work directly with OpenAI engineers to build
-            large-scale agentic AI systems. I hold a MS in Computer Science from Georgia Tech with a
-            concentration in Machine Learning. Outside of work, I'm really into music, basketball,
-            and figure skating! If you're interested in working with me, feel free to shoot me a
-            message!
+            Outside of work, I'm really into music, basketball, and figure skating! If you're
+            interested in working with me, feel free to shoot me a message!
           </p>
           <p>
             For fun, check out my
@@ -170,7 +161,7 @@ import { siteConfig } from "../data/site";
               class="highlight-link"
               href={siteConfig.social.instagram}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
             >
               photography insta here
             </a>
@@ -199,7 +190,7 @@ import { siteConfig } from "../data/site";
             <a
               href={siteConfig.social.scholar}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener noreferrer me"
               class="social-link"
             >
               <GraduationCapIcon className="icon" weight="duotone" /> Google Scholar

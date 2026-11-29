@@ -1,46 +1,58 @@
 ---
 import "../styles/global.css";
+import { getImage } from "astro:assets";
+import type { GetImageResult } from "astro";
+import portrait from "../assets/images/me.webp";
 import socialPreview from "../assets/social_preview.png";
 import nunito400 from "@fontsource/nunito-sans/files/nunito-sans-latin-400-normal.woff2?url";
 import chakra600 from "@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2?url";
 import { siteConfig } from "../data/site";
-import { experiences } from "../data/experience";
+import { publications } from "../data/projects";
 
 interface Props {
   title?: string;
   description?: string;
-  keywords?: string;
-  preloadImage?: string;
+  preloadImage?: GetImageResult;
 }
 
 const {
-  title = `${siteConfig.name} | ${siteConfig.jobTitle}`,
+  title = `${siteConfig.name} | ${siteConfig.jobTitle} & ML Researcher`,
   description = siteConfig.description,
-  keywords = siteConfig.keywords.join(", "),
+  preloadImage,
 } = Astro.props;
 
 const siteUrl = Astro.site ?? new URL(Astro.url.origin);
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
-const socialImageUrl = new URL(socialPreview.src, siteUrl).href;
+const homepageUrl = new URL("/", siteUrl).href;
+const personId = `${homepageUrl}#person`;
+const websiteId = `${homepageUrl}#website`;
+const [socialImage, profileImage] = await Promise.all([
+  getImage({ src: socialPreview, format: "jpeg", quality: 86 }),
+  getImage({ src: portrait, format: "webp", width: 400 }),
+]);
+const socialImageUrl = new URL(socialImage.src, siteUrl).href;
 
 const schemaData = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "Person",
-      "@id": `${siteConfig.siteUrl}/#person`,
+      "@id": personId,
       name: siteConfig.name,
+      alternateName: siteConfig.handle,
       jobTitle: siteConfig.jobTitle,
-      description: siteConfig.description,
+      description: siteConfig.bio,
+      image: new URL(profileImage.src, siteUrl).href,
       worksFor: {
         "@type": "Organization",
         name: siteConfig.company,
       },
-      url: siteConfig.siteUrl,
+      url: homepageUrl,
       sameAs: [
         siteConfig.social.linkedin,
         siteConfig.social.github,
         siteConfig.social.scholar,
+        siteConfig.social.orcid,
         siteConfig.social.instagram,
       ],
       alumniOf: {
@@ -48,41 +60,35 @@ const schemaData = {
         name: siteConfig.education.school,
       },
       knowsAbout: siteConfig.skills,
-      hasOccupation: experiences.map((exp) => ({
-        "@type": "Occupation",
-        name: exp.role,
-        occupationalCategory: exp.team,
-        description: [exp.description, ...(exp.highlights ?? [])].filter(Boolean).join(" "),
-        worksFor: {
-          "@type": "Organization",
-          name: exp.company,
-        },
-      })),
     },
     {
       "@type": "ProfilePage",
-      "@id": `${siteConfig.siteUrl}/#profilepage`,
-      url: siteConfig.siteUrl,
+      "@id": `${canonicalUrl}#profilepage`,
+      url: canonicalUrl,
       name: title,
-      isPartOf: {
-        "@type": "WebSite",
-        "@id": `${siteConfig.siteUrl}/#website`,
-        url: siteConfig.siteUrl,
-        name: siteConfig.name,
-      },
-      mainEntity: {
-        "@id": `${siteConfig.siteUrl}/#person`,
-      },
+      description,
+      isPartOf: { "@id": websiteId },
+      mainEntity: { "@id": personId },
+      mentions: publications.map((paper) => ({
+        "@type": "ScholarlyArticle",
+        "@id": paper.links[0].url,
+        url: paper.links[0].url,
+        headline: paper.title,
+        description: paper.summary,
+        datePublished: paper.datePublished,
+        author: paper.authors.map((name) =>
+          name === siteConfig.name ? { "@id": personId } : { "@type": "Person", name }
+        ),
+      })),
     },
     {
       "@type": "WebSite",
-      "@id": `${siteConfig.siteUrl}/#website`,
-      url: siteConfig.siteUrl,
-      name: `${siteConfig.name} | ${siteConfig.jobTitle}`,
+      "@id": websiteId,
+      url: homepageUrl,
+      name: siteConfig.name,
       description: siteConfig.description,
-      publisher: {
-        "@id": `${siteConfig.siteUrl}/#person`,
-      },
+      inLanguage: "en",
+      publisher: { "@id": personId },
     },
   ],
 };
@@ -95,25 +101,29 @@ const schemaData = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="icQMjU35ZxlbD7vDJ8o9LHy73ixlJrcbdvqDF0-NeO4" />
 
-    <!-- Preconnect and Preload for performance -->
+    <!-- Preload critical assets -->
     {
-      Astro.props.preloadImage && (
-        <link rel="preload" as="image" href={Astro.props.preloadImage} fetchpriority="high" />
+      preloadImage && (
+        <link
+          rel="preload"
+          as="image"
+          imagesrcset={preloadImage.srcSet.attribute}
+          imagesizes={preloadImage.attributes.sizes}
+          fetchpriority="high"
+        />
       )
     }
     <link rel="preload" href={nunito400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={chakra600} as="font" type="font/woff2" crossorigin />
 
     <!-- Favicon and Canonical -->
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/logo.svg" />
+    <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context" />
+    <link rel="describedby" href="/llms.txt" />
 
     <!-- Basic SEO -->
-    <meta name="keywords" content={keywords} />
-    <meta name="robots" content="index, follow" />
-    <meta name="language" content="en" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content={siteConfig.name} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1e1e2e" />
@@ -127,9 +137,9 @@ const schemaData = {
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:secure_url" content={socialImageUrl} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(socialPreview.width)} />
+    <meta property="og:image:height" content={String(socialPreview.height)} />
     <meta property="og:image:alt" content={`${siteConfig.name} - ${siteConfig.jobTitle}`} />
 
     <!-- Twitter/X -->
@@ -143,7 +153,11 @@ const schemaData = {
     <meta name="pinterest-rich-pin" content="true" />
 
     <title>{title}</title>
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(schemaData)} />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(schemaData).replaceAll("<", "\\u003c")}
+    />
   </head>
 
   <body>
@@ -159,23 +173,24 @@ const schemaData = {
           });
         });
 
-        // Scroll reveal animations with Intersection Observer
-        const observerOptions = {
-          root: null,
-          rootMargin: "0px 0px -50px 0px",
-          threshold: 0.1,
-        };
+        if (
+          !("IntersectionObserver" in window) ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
 
         const observer = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              entry.target.classList.add("visible");
+              entry.target.classList.remove("reveal-pending");
               observer.unobserve(entry.target);
             }
           });
-        }, observerOptions);
+        });
 
         document.querySelectorAll("[data-animate]").forEach((el) => {
+          if (el.getBoundingClientRect().top < window.innerHeight) return;
+          el.classList.add("reveal-pending");
           observer.observe(el);
         });
       });

@@ -11,14 +11,21 @@ import SakanaWidget from "../components/SakanaWidget.astro";
 import { getImage } from "astro:assets";
 import background from "../assets/images/background.webp";
 
-const optimizedBackground = await getImage({ src: background, format: "webp", width: 1920 });
+const optimizedBackground = await getImage({
+  src: background,
+  format: "webp",
+  quality: 80,
+  widths: [480, 800, background.width],
+  sizes: "(max-width: 700px) max(100vw, 50vh), max(60vh, min(82vw, 85vh))",
+  priority: true,
+});
 ---
 
-<BaseLayout preloadImage={optimizedBackground.src}>
+<BaseLayout preloadImage={optimizedBackground}>
   <Header />
   <ScrollIndicator />
   <main class="app">
-    <CyberpunkGlitch bgImage={optimizedBackground.src} />
+    <CyberpunkGlitch bgImage={optimizedBackground} />
     <IntroCard />
     <ExperienceTimeline />
     <Projects />

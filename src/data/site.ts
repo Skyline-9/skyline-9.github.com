@@ -1,17 +1,17 @@
 export interface SiteConfig {
   name: string;
+  handle: string;
   jobTitle: string;
   company: string;
   team: string;
   headline: string;
   description: string;
   bio: string;
-  keywords: string[];
-  siteUrl: string;
   social: {
     github: string;
     linkedin: string;
     scholar: string;
+    orcid: string;
     instagram: string;
     email: string;
   };
@@ -25,30 +25,19 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   name: "Richard Luo",
+  handle: "Skyline-9",
   jobTitle: "Senior AI Modeling Engineer",
   company: "T-Mobile",
   team: "IntentCX – Innovation Pod",
   headline: "Tech Lead, Agentic AI | Senior AI Modeling Engineer",
   description:
-    "Senior AI Modeling Engineer & Tech Lead at T-Mobile building agentic AI systems. Georgia Tech MS, Machine Learning.",
-  bio: "Senior AI Modeling Engineer at T-Mobile serving as Tech Lead for the Innovation Pod under the IntentCX program, translating research into production ML systems and collaborating with OpenAI engineers to build large-scale agentic AI. MS in Computer Science (Machine Learning) from Georgia Tech.",
-  keywords: [
-    "Richard Luo",
-    "Senior AI Modeling Engineer",
-    "Tech Lead",
-    "Agentic AI",
-    "Machine Learning",
-    "T-Mobile",
-    "Georgia Tech",
-    "Deep Learning",
-    "Computer Vision",
-    "Multimodal LLMs",
-  ],
-  siteUrl: "https://skyline-9.github.io",
+    "Richard Luo leads agentic AI engineering at T-Mobile. Explore his research on multimodal video understanding, publications, and open-source projects.",
+  bio: "I'm a Senior AI Modeling Engineer at T-Mobile and Tech Lead for the IntentCX Innovation Pod. I translate research into production ML systems and work with OpenAI engineers on large-scale agentic AI. I hold an MS in Computer Science from Georgia Tech, where I concentrated in machine learning.",
   social: {
     github: "https://github.com/Skyline-9",
     linkedin: "https://www.linkedin.com/in/richardluorl",
     scholar: "https://scholar.google.com/citations?user=Z-u5rZQAAAAJ&hl=en",
+    orcid: "https://orcid.org/0009-0003-3175-6118",
     instagram: "https://www.instagram.com/shotsbyrichardluo/",
     email: "luo.richard@gmail.com",
   },

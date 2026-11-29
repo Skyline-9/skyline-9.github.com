@@ -1,85 +1,64 @@
 import type { APIRoute } from "astro";
 import { siteConfig } from "../data/site";
 import { experiences } from "../data/experience";
-import { projects } from "../data/projects";
+import { builds, publications } from "../data/projects";
 
-export const GET: APIRoute = async () => {
-  const publications = projects.filter((p) => p.type === "Paper");
-  const builds = projects.filter((p) => p.type !== "Paper");
+export const GET: APIRoute = ({ site, url }) => {
+  const homepage = new URL("/", site ?? url).href;
+  const { education, social } = siteConfig;
 
-  const lines: string[] = [
+  const lines = [
     `# ${siteConfig.name}`,
     "",
-    `> ${siteConfig.headline}`,
+    `> ${siteConfig.description}`,
     "",
-    `## Summary`,
     siteConfig.bio,
     "",
-    `## Education`,
-    `- **${siteConfig.education.degree}** (${siteConfig.education.concentration}) — ${siteConfig.education.school}`,
+    `Education: ${education.degree} (${education.concentration}), ${education.school}.`,
     "",
-    `## Experience`,
+    `Areas of work: ${siteConfig.skills.join(", ")}.`,
+    "",
+    "### Work experience",
+    "",
+    ...experiences.flatMap((experience) => [
+      `- **${experience.role} at ${experience.company}** (${experience.date}, ${experience.team}). ${experience.description}`,
+      ...(experience.highlights ?? []).map((highlight) => `  - ${highlight}`),
+    ]),
+    "",
+    "## Portfolio",
+    "",
+    `- [Homepage](${homepage}): Biography and selected work.`,
+    `- [Work experience](${homepage}#experience): Professional roles and technical contributions.`,
+    `- [Research publications](${homepage}#publications): Paper summaries, bylines, and source links.`,
+    `- [Open-source projects](${homepage}#builds): Selected software and hackathon projects.`,
+    "",
+    "## Publications",
+    "",
+    ...publications.map(({ title, venue, datePublished, summary, authors, links }) => {
+      const [paper, ...related] = links;
+      const resources = related.map((link) => `[${link.label}](${link.url})`).join(" · ");
+      return `- [${title}](${paper.url}): ${authors.join(", ")}. ${venue}, ${datePublished.slice(0, 4)}. ${summary}${resources ? ` ${resources}` : ""}`;
+    }),
+    "",
+    "## Projects",
+    "",
+    ...builds.map(({ title, summary, links: [primary, ...related] }) => {
+      const resources = related.map((link) => `[${link.label}](${link.url})`).join(" · ");
+      return `- [${title}](${primary.url}): ${summary}${resources ? ` ${resources}` : ""}`;
+    }),
+    "",
+    "## Profiles and contact",
+    "",
+    `- [Google Scholar](${social.scholar})`,
+    `- [ORCID](${social.orcid})`,
+    `- [GitHub](${social.github})`,
+    `- [LinkedIn](${social.linkedin})`,
+    `- [Instagram photography](${social.instagram})`,
+    `- [Email](mailto:${social.email})`,
+    "",
   ];
 
-  experiences.forEach((exp) => {
-    lines.push(`### ${exp.role} — ${exp.company} (${exp.team})`);
-    lines.push(`*${exp.date}*`);
-    if (exp.description) {
-      lines.push(exp.description);
-    }
-    if (exp.highlights && exp.highlights.length > 0) {
-      exp.highlights.forEach((bullet) => {
-        lines.push(`- ${bullet}`);
-      });
-    }
-    lines.push("");
-  });
-
-  lines.push("## Publications & Research");
-  publications.forEach((pub) => {
-    const venueText = pub.venue ? ` (${pub.venue}, ${pub.year})` : ` (${pub.year})`;
-    const primaryLink = pub.links.find((l) => l.label.toLowerCase() === "paper") ?? pub.links[0];
-    const codeLink = pub.links.find((l) => l.label.toLowerCase() === "code");
-
-    let line = `- [${pub.title}${venueText}](${primaryLink.url}): ${pub.summary}`;
-    if (codeLink) {
-      line += ` [Code](${codeLink.url})`;
-    }
-    lines.push(line);
-  });
-  lines.push("");
-
-  lines.push("## Selected Projects & Builds");
-  builds.forEach((proj) => {
-    const primaryLink = proj.links[0];
-    const otherLinks = proj.links
-      .slice(1)
-      .map((l) => `[${l.label}](${l.url})`)
-      .join(", ");
-    let line = `- [${proj.title}](${primaryLink.url}): ${proj.summary}`;
-    if (otherLinks) {
-      line += ` (${otherLinks})`;
-    }
-    lines.push(line);
-  });
-  lines.push("");
-
-  lines.push("## Core Skills & Domains");
-  lines.push(siteConfig.skills.map((s) => `- ${s}`).join("\n"));
-  lines.push("");
-
-  lines.push("## Links & Contact");
-  lines.push(`- Website: ${siteConfig.siteUrl}`);
-  lines.push(`- GitHub: ${siteConfig.social.github}`);
-  lines.push(`- LinkedIn: ${siteConfig.social.linkedin}`);
-  lines.push(`- Google Scholar: ${siteConfig.social.scholar}`);
-  lines.push(`- Instagram: ${siteConfig.social.instagram}`);
-  lines.push(`- Email: ${siteConfig.social.email}`);
-  lines.push("");
-
   return new Response(lines.join("\n"), {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-    },
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };

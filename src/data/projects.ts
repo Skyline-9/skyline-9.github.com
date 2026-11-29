@@ -3,6 +3,7 @@ import jointmoment from "../assets/images/jointmoment.webp";
 import hokusai from "../assets/images/hokusai.webp";
 import sketch2drawings from "../assets/images/sketch2drawings.webp";
 import type { ImageMetadata } from "astro";
+import { siteConfig } from "./site";
 
 export interface ProjectLink {
   label: string;
@@ -10,13 +11,8 @@ export interface ProjectLink {
   icon: "link" | "code";
 }
 
-export type ProjectType = "Paper" | "Hackathon" | "Project";
-
-export interface Project {
+interface ProjectCard {
   title: string;
-  type: ProjectType;
-  venue?: string;
-  year: string;
   summary: string;
   highlights: string[];
   tech: string[];
@@ -27,14 +23,29 @@ export interface Project {
   featured?: boolean;
 }
 
+type Publication = ProjectCard & {
+  type: "Paper";
+  venue: string;
+  datePublished: string;
+  authors: string[];
+  // The first link is the publisher or repository record for the paper.
+  links: [ProjectLink, ...ProjectLink[]];
+};
+
+export type Project =
+  | Publication
+  | (ProjectCard & { type: "Hackathon" | "Project"; venue?: string; year: string });
+
 export const projects: Project[] = [
   {
-    title: "Shotluck Holmes",
+    title:
+      "Shotluck Holmes: A Family of Efficient Small-Scale Large Language Vision Models For Video Captioning and Summarization",
     type: "Paper",
-    venue: "ACM Multimedia",
-    year: "2025",
+    venue: "ACM Multimedia Workshop on Deep Multimodal Generation and Retrieval",
+    datePublished: "2024-10-28",
+    authors: [siteConfig.name, "Austin Peng", "Adithya Vasudev", "Rishabh Jain"],
     summary:
-      "Outperformed prior Shot2Story captioning/summarization baselines with a smaller, compute-efficient shot-aware LLVM. ACM Multimedia 2025.",
+      "A family of small vision-language models that learns how video shots fit together. On Shot2Story, these models outperformed earlier captioning and summarization baselines while using fewer parameters.",
     highlights: [
       "Shot-level modeling improves narrative coherence across long videos.",
       "Improved pretraining + data collection to extend small LLVMs from images to frame sequences.",
@@ -51,8 +62,13 @@ export const projects: Project[] = [
     altText: "Shotluck Holmes video captioning model architecture diagram",
     links: [
       {
-        label: "Paper",
+        label: "ACM paper",
         url: "https://doi.org/10.1145/3689091.3690086",
+        icon: "link",
+      },
+      {
+        label: "arXiv",
+        url: "https://arxiv.org/abs/2405.20648",
         icon: "link",
       },
       {
@@ -68,12 +84,13 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    title: "Joint Moment Retrieval & Highlight Detection",
+    title: "Joint Moment Retrieval and Highlight Detection Via Natural Language Queries",
     type: "Paper",
     venue: "arXiv",
-    year: "2023",
+    datePublished: "2023-05-08",
+    authors: [siteConfig.name, "Austin Peng", "Heidi Yap", "Koby Beard"],
     summary:
-      "One multimodal transformer that retrieves the exact moments and detects the best highlights from a natural-language query—search and summarization in one pass. arXiv 2023.",
+      "A multimodal transformer uses video and audio to find relevant timestamps and identify highlights in response to a natural-language query. We evaluated the method on the YouTube Highlights and TVSum datasets.",
     highlights: [
       "Joint formulation for query-based moment retrieval + highlight detection.",
       "Uses both visual and audio cues to align relevance and “interestingness” with user intent.",
@@ -90,7 +107,12 @@ export const projects: Project[] = [
     altText: "Joint Moment Retrieval transformer architecture diagram",
     links: [
       {
-        label: "Paper",
+        label: "arXiv",
+        url: "https://arxiv.org/abs/2305.04961",
+        icon: "link",
+      },
+      {
+        label: "alphaXiv",
         url: "https://www.alphaxiv.org/abs/2305.04961",
         icon: "link",
       },
@@ -170,3 +192,6 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+export const publications = projects.filter((project) => project.type === "Paper");
+export const builds = projects.filter((project) => project.type !== "Paper");

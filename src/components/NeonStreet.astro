@@ -66,9 +66,6 @@ const fixtures = [
     </div>
   </div>
   <div class="fog-mirror" aria-hidden="true"></div>
-  <span class="hint">
-    {signs.filter((sign) => sign.href).map((sign) => <span>{sign.name}</span>)}
-  </span>
 </div>
 
 <script>
@@ -170,17 +167,6 @@ const fixtures = [
     pointer-events: none;
     background: linear-gradient(transparent, var(--ctp-mocha-base));
   }
-  .hint {
-    display: flex;
-    gap: 0.75rem;
-    position: absolute;
-    left: clamp(2rem, 8vw, 10rem);
-    bottom: 1.7rem;
-    z-index: 4;
-    pointer-events: none;
-    color: var(--ctp-mocha-subtext1);
-    font-size: 0.875rem;
-  }
   @media (max-width: 700px) {
     .fog-mirror {
       inset: 53% 0 0;
@@ -206,14 +192,6 @@ const fixtures = [
       inset: 87% 0 0;
       pointer-events: none;
       background: linear-gradient(transparent, var(--night));
-    }
-    .hint {
-      top: 1rem;
-      bottom: auto;
-      left: 1rem;
-      padding: 0.2rem 0.6rem;
-      background: rgb(12 16 30 / 80%);
-      border-radius: 3px;
     }
   }
 </style>

@@ -36,7 +36,7 @@ export const experiences: ExperienceItem[] = [
     altText: "TikTok logo",
     team: "Data Trust and Safety - Video Safety",
     description:
-      "Built backend services and real-time data pipelines for video safety.",
+      "Built backend services and real-time data pipelines for TikTok's video safety operations. These systems supported machine learning and human review workflows that helped protect users from harmful videos.",
     highlights: [
       "Engineered backend infrastructure and real-time data pipelines for video trust and safety compliance.",
     ],
@@ -49,7 +49,7 @@ export const experiences: ExperienceItem[] = [
     altText: "Amazon Web Services logo",
     team: "CloudFront Platforms Team",
     description:
-      "Improved the speed of a critical CloudFront endpoint by 47% using concurrency.",
+      "Redesigned CloudFront's global server inventory system to improve reliability and support host recovery. Made a critical endpoint 47% faster and cut AWS API calls by 50%, eliminating timeouts and throttling.",
     highlights: [
       "Redesigned CloudFront's worldwide host/server inventory system to be more resilient, performant, and scalable across tens of thousand worldwide locations.",
       "Improved critical endpoint speed by 47% using concurrency to eliminate timeout issues and increase service availability and host recovery abilities.",

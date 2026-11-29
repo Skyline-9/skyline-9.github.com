@@ -93,6 +93,7 @@ const fixtures = [
         })
       }
     </div>
+    <button class="alley-start" type="button" hidden>Enable alley effects</button>
   </div>
   <div
     class="fog-mirror"
@@ -109,14 +110,40 @@ const fixtures = [
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      void startAlley(street).catch(() => {
-        // The photograph and navigation links are available if the effects cannot start.
-      });
+      const compact =
+        getComputedStyle(street).getPropertyValue("--alley-render-quality").trim() === "compact";
+      if (compact) {
+        offerAlleyEffects(street);
+      } else {
+        void startAlley(street, false).catch(() => false);
+      }
     });
     observer.observe(framing);
   }
 
-  async function startAlley(street: HTMLElement) {
+  function offerAlleyEffects(street: HTMLElement) {
+    const button = street.querySelector<HTMLButtonElement>(".alley-start")!;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const focused = document.activeElement === button;
+      button.disabled = true;
+      button.textContent = "Starting effects…";
+      const started = await startAlley(street, true).catch(() => false);
+      if (!started) {
+        button.textContent = "Alley effects unavailable";
+        return;
+      }
+      button.hidden = true;
+      if (
+        focused &&
+        (document.activeElement === button || document.activeElement === document.body)
+      ) {
+        street.querySelector<HTMLElement>(".sign-link")?.focus({ preventScroll: true });
+      }
+    });
+  }
+
+  async function startAlley(street: HTMLElement, compact: boolean) {
     const photo = street.querySelector<HTMLImageElement>(".street-image")!;
     const lettering = street.querySelector<HTMLImageElement>(".sign-lettering")!;
     await Promise.all([photo.decode(), lettering.decode()]);
@@ -125,18 +152,17 @@ const fixtures = [
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
     );
 
-    const compact =
-      getComputedStyle(street).getPropertyValue("--alley-render-quality").trim() === "compact";
     const canvas = street.querySelector("canvas")!;
     const context = canvas.getContext("webgl2", {
       antialias: !compact,
       failIfMajorPerformanceCaveat: true,
       powerPreference: "low-power",
     });
-    if (!context) return;
+    if (!context) return false;
 
     const { attachAlley } = await import("../scripts/neon-alley");
     attachAlley(street, context, compact);
+    return true;
   }
 </script>
 
@@ -176,6 +202,28 @@ const fixtures = [
     box-shadow: inset 0 0 12px rgb(224 247 255 / 32%);
   }
   .fixture:focus-visible {
+    outline: 2px solid var(--ctp-mocha-sky);
+    outline-offset: 2px;
+  }
+  .alley-start {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+    border: 1px solid var(--ctp-mocha-surface2);
+    border-radius: 0.35rem;
+    background: var(--ctp-mocha-crust);
+    color: var(--ctp-mocha-text);
+    padding: 0.45rem 0.75rem;
+    font:
+      600 0.85rem "Chakra Petch",
+      sans-serif;
+    cursor: pointer;
+  }
+  .alley-start:disabled {
+    cursor: default;
+  }
+  .alley-start:focus-visible {
     outline: 2px solid var(--ctp-mocha-sky);
     outline-offset: 2px;
   }

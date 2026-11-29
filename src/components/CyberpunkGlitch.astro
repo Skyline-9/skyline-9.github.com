@@ -500,13 +500,6 @@ const { bgImage } = Astro.props;
     padding: 0.4rem;
   }
 
-  @media (min-width: 64rem) {
-    .hero-container {
-      /* Frame both navigation signs on panoramic screens. */
-      min-height: max(clamp(36rem, 90svh, 64rem), 39vw);
-    }
-  }
-
   @media (max-width: 700px) {
     .hero-container {
       align-items: end;

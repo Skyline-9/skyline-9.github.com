@@ -187,13 +187,16 @@ const fixtures = [
       mask-image: linear-gradient(90deg, black 35%, transparent);
     }
     .photo {
-      width: max(94cqh, 62cqw);
-      /* Keep the top of the Projects sign just inside the frame as the photo widens. */
-      top: 3%;
-      transform: translateY(-27%);
+      --alley-width: min(62cqw, 88cqh);
+      width: var(--alley-width);
+      right: max(0px, calc(47cqw - var(--alley-width)));
+      /* Anchor on the street so wider screens still show the pedestrians. */
+      top: auto;
+      bottom: 0;
+      transform: none;
     }
     .photo::after {
-      background: linear-gradient(90deg, var(--night), transparent 18%);
+      background: linear-gradient(90deg, var(--night), transparent 16% 84%, var(--night));
     }
   }
   @media (max-width: 700px) {

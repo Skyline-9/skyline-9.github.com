@@ -181,6 +181,21 @@ const fixtures = [
     pointer-events: none;
     background: linear-gradient(transparent, var(--ctp-mocha-base));
   }
+  @media (min-width: 64rem) {
+    .fog-mirror {
+      width: 48%;
+      mask-image: linear-gradient(90deg, black 35%, transparent);
+    }
+    .photo {
+      width: max(94cqh, 62cqw);
+      /* Keep the top of the Projects sign just inside the frame as the photo widens. */
+      top: 3%;
+      transform: translateY(-27%);
+    }
+    .photo::after {
+      background: linear-gradient(90deg, var(--night), transparent 18%);
+    }
+  }
   @media (max-width: 700px) {
     .fog-mirror {
       inset: 53% 0 0;

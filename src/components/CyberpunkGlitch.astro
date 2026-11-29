@@ -1,4 +1,5 @@
 ---
+import Button from "./Button.astro";
 import NeonStreet from "./NeonStreet.astro";
 import { siteConfig } from "../data/site";
 import type { GetImageResult } from "astro";
@@ -21,7 +22,7 @@ const { bgImage } = Astro.props;
         <span>{siteConfig.name}</span>
       </h1>
       <p class="hero-subtitle">{siteConfig.headline}</p>
-      <a href="#projects" class="work-link" id="explore-button">View Research &amp; Work</a>
+      <Button href="#projects" label="View Research & Work" id="explore-button" />
     </div>
   </div>
   <NeonStreet image={bgImage} />
@@ -465,7 +466,6 @@ const { bgImage } = Astro.props;
   }
 
   .hero-subtitle,
-  .work-link,
   .scroll-down {
     position: relative;
     z-index: 4;
@@ -480,21 +480,14 @@ const { bgImage } = Astro.props;
     text-wrap: balance;
   }
 
-  .work-link {
-    display: inline-flex;
-    padding: 0.7rem 1.2rem;
-    border: 1px solid var(--ctp-mocha-sapphire);
-    border-radius: 0.3rem;
-    color: var(--ctp-mocha-sky);
-    background: var(--ctp-mocha-crust);
-    font-family: "Chakra Petch", sans-serif;
+  .hero-copy :global(#explore-button) {
+    z-index: 4;
     pointer-events: auto;
   }
 
-  .work-link:hover,
-  .work-link:focus-visible {
-    background: var(--ctp-mocha-sky);
-    color: var(--ctp-mocha-crust);
+  .hero-copy :global(#explore-button:focus-visible) {
+    outline: 2px solid var(--ctp-mocha-text);
+    outline-offset: 4px;
   }
 
   .scroll-down {
@@ -505,6 +498,13 @@ const { bgImage } = Astro.props;
     z-index: 4;
     color: var(--ctp-mocha-subtext1);
     padding: 0.4rem;
+  }
+
+  @media (min-width: 64rem) {
+    .hero-container {
+      /* Frame both navigation signs on panoramic screens. */
+      min-height: max(clamp(36rem, 90svh, 64rem), 39vw);
+    }
   }
 
   @media (max-width: 700px) {
@@ -524,6 +524,12 @@ const { bgImage } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .hero-copy :global(#explore-button:hover),
+    .hero-copy :global(#explore-button::before) {
+      animation: none;
+      transition: none;
+    }
+
     .glitch,
     .glitch span {
       animation: none;

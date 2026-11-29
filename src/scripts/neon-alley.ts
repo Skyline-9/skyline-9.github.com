@@ -57,7 +57,7 @@ function projectTexture(geometry: BufferGeometry) {
 }
 
 // Subdivide the receding planes so the photograph stays registered across depth.
-function surface(a: Vector3, b: Vector3, c: Vector3, d: Vector3, steps: number) {
+function surface(a: Vector3, b: Vector3, c: Vector3, d: Vector3, steps = 36) {
   const positions: number[] = [],
     indices: number[] = [];
   for (let row = 0; row <= steps; row++) {
@@ -83,13 +83,13 @@ function surface(a: Vector3, b: Vector3, c: Vector3, d: Vector3, steps: number) 
   return geometry;
 }
 
-function buildStreet(scene: Scene, texture: Texture, near: Vector3[], steps: number) {
+function buildStreet(scene: Scene, texture: Texture, near: Vector3[]) {
   const plaster = new MeshLambertMaterial({ map: texture, side: DoubleSide });
 
   const rear = near.map(({ x, y }) => new Vector3(x, y, -22));
   near.forEach((corner, i) => {
     const next = (i + 1) % 4;
-    const wall = new Mesh(surface(corner, near[next], rear[next], rear[i], steps), plaster);
+    const wall = new Mesh(surface(corner, near[next], rear[next], rear[i]), plaster);
     wall.renderOrder = -3;
     scene.add(wall);
   });
@@ -265,19 +265,15 @@ function hangLamps(scene: Scene) {
   });
 }
 
-export function attachAlley(
-  street: HTMLElement,
-  context: WebGL2RenderingContext,
-  compact: boolean
-) {
+export function attachAlley(street: HTMLElement, context: WebGL2RenderingContext) {
   const framing = street.querySelector<HTMLElement>(".framing")!;
   const photo = framing.querySelector<HTMLElement>(".photo")!;
   const canvas = photo.querySelector("canvas")!;
   const image = photo.querySelector<HTMLImageElement>(".street-image")!;
   const lettering = photo.querySelector<HTMLImageElement>(".sign-lettering")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const maxWidth = compact ? 640 : 1200;
-  const frameInterval = 1000 / (compact ? 24 : 30);
+  const maxWidth = 1200;
+  const frameInterval = 1000 / 30;
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.setScissorTest(true);
   const scene = new Scene();
@@ -296,7 +292,7 @@ export function attachAlley(
   const sky = new DirectionalLight(0xb7ddff, 1.0);
   sky.position.set(-3, 6, 5);
   scene.add(sky);
-  const shopSigns = buildStreet(scene, texture, near, compact ? 18 : 36);
+  const shopSigns = buildStreet(scene, texture, near);
   const pendants = hangLamps(scene);
   const shadeSurfaces = pendants.map((_, i) => ({
     center: new Vector3(),
@@ -315,7 +311,7 @@ export function attachAlley(
     shopSigns.map((sign) => sign.bounds),
     shadeSurfaces,
     [...shopSigns.map((sign) => sign.light), ...lampLights],
-    Math.min(compact ? 240 : 460, Math.max(160, Math.round(photo.clientWidth * 0.55)))
+    Math.min(460, Math.max(160, Math.round(photo.clientWidth * 0.55)))
   );
   rain.group.visible = !motion.matches;
   photo.addEventListener("pointermove", (event) => {
@@ -439,8 +435,7 @@ export function attachAlley(
     const crop = framing.getBoundingClientRect();
     if (!art.width || !art.height) return;
 
-    const pixelRatio = compact ? Math.min(1.25, devicePixelRatio) : devicePixelRatio;
-    const width = Math.max(1, Math.min(maxWidth, Math.round(art.width * pixelRatio)));
+    const width = Math.max(1, Math.min(maxWidth, Math.round(art.width * devicePixelRatio)));
     const height = Math.round(width / aspect);
     renderer.setSize(width, height, false);
 

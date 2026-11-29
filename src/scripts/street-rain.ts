@@ -22,6 +22,11 @@ interface Neon {
   intensity: number;
 }
 
+const ripple = Array.from({ length: 15 }, (_, step) => {
+  const angle = (step * Math.PI * 2) / 14;
+  return [Math.cos(angle), Math.sin(angle)];
+});
+
 function batch(group: Group, count: number, opacity: number) {
   const geometry = new BufferGeometry();
   const positions = new Float32BufferAttribute(count * 6, 3).setUsage(DynamicDrawUsage);
@@ -66,8 +71,13 @@ function batch(group: Group, count: number, opacity: number) {
     },
     flush() {
       geometry.setDrawRange(0, used);
-      positions.needsUpdate = colors.needsUpdate = true;
-      used = 0;
+      if (used > 0) {
+        const components = used * 3;
+        positions.addUpdateRange(0, components);
+        colors.addUpdateRange(0, components);
+        positions.needsUpdate = colors.needsUpdate = true;
+        used = 0;
+      }
     },
   };
 }
@@ -185,9 +195,10 @@ export function createRain(
             surfaceY = Math.max(surfaceY, box.max.y);
         }
         for (const { center, radius } of shades) {
-          const r = Math.hypot(d.x - center.x, d.z - center.z);
-          const top = center.y + radius * (0.3 - (0.6 * r) / radius);
-          if (r < radius && oldY >= top) surfaceY = Math.max(surfaceY, top);
+          const distanceSquared = (d.x - center.x) ** 2 + (d.z - center.z) ** 2;
+          if (distanceSquared >= radius ** 2) continue;
+          const top = center.y + radius * 0.3 - 0.6 * Math.sqrt(distanceSquared);
+          if (oldY >= top) surfaceY = Math.max(surfaceY, top);
         }
         if (d.y <= surfaceY) {
           // A fraction of street impacts make a visible splash in the wet pavement.
@@ -223,10 +234,10 @@ export function createRain(
           const r = (0.008 + 0.096 * t) * hit.scale;
           let x = hit.x + r,
             z = hit.z;
-          for (let i = 1; i <= 14; i++) {
-            const angle = (i * Math.PI * 2) / 14;
-            const ex = hit.x + Math.cos(angle) * r,
-              ez = hit.z + Math.sin(angle) * r;
+          for (let i = 1; i < ripple.length; i++) {
+            const [cos, sin] = ripple[i];
+            const ex = hit.x + cos * r,
+              ez = hit.z + sin * r;
             spray.line(x, hit.y, z, ex, hit.y, ez, color, 1 - t);
             x = ex;
             z = ez;

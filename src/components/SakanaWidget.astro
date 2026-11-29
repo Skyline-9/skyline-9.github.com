@@ -135,7 +135,6 @@ const characters = {
       this.maxDistance = Math.min(rect.width, rect.height) / 2 - 20;
 
       this.bindEvents();
-      this.startAnimation();
     }
 
     private bindEvents() {
@@ -185,12 +184,15 @@ const characters = {
       this.x = newX;
       this.y = newY;
       this.rotate = Math.max(Math.min(45, newX / 2), -45);
+      this.scheduleFrame();
     }
 
     private onPointerUp(e: PointerEvent) {
       if (!this.isDragging) return;
       this.isDragging = false;
       this.container.releasePointerCapture(e.pointerId);
+      this.lastTime = performance.now();
+      this.scheduleFrame();
     }
 
     private switchCharacter() {
@@ -204,13 +206,12 @@ const characters = {
       }
     }
 
-    private startAnimation() {
-      this.lastTime = performance.now();
-      this.animate();
+    private scheduleFrame() {
+      this.animationId ??= requestAnimationFrame(this.animate);
     }
 
-    private animate() {
-      const now = performance.now();
+    private animate = (now: number) => {
+      this.animationId = null;
       const dt = Math.min((now - this.lastTime) / 1000, 0.1); // Cap delta time
       this.lastTime = now;
 
@@ -241,19 +242,25 @@ const characters = {
         // Stop when motion is negligible
         const velocity = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
         const position = Math.sqrt(this.x * this.x + this.y * this.y);
-        if (velocity < 0.01 && position < 0.1) {
+        const settled =
+          velocity < 0.01 &&
+          position < 0.1 &&
+          Math.abs(this.rotate) < 0.1 &&
+          Math.abs(this.vRotate) < 0.01;
+        if (settled) {
           this.x = 0;
           this.y = 0;
           this.rotate = 0;
           this.vx = 0;
           this.vy = 0;
           this.vRotate = 0;
+        } else {
+          this.scheduleFrame();
         }
       }
 
       this.render();
-      this.animationId = requestAnimationFrame(() => this.animate());
-    }
+    };
 
     private render() {
       const centerX = this.canvas.width / 2;
@@ -272,25 +279,15 @@ const characters = {
       // Update character transform
       this.character.style.transform = `translate(calc(-50% + ${this.x}px), calc(-50% + ${this.y}px)) rotate(${this.rotate}deg)`;
     }
-
-    destroy() {
-      if (this.animationId) {
-        cancelAnimationFrame(this.animationId);
-      }
-    }
   }
 
-  // Initialize widget
-  document.addEventListener("DOMContentLoaded", () => {
-    const widget = document.querySelector(".sakana-widget");
-    if (widget) {
-      new SakanaWidget(widget as HTMLElement);
-    }
-  });
-
-  // Also try immediately in case DOM is already loaded
-  const widget = document.querySelector(".sakana-widget");
+  const widget = document.querySelector<HTMLElement>(".sakana-widget");
   if (widget) {
-    new SakanaWidget(widget as HTMLElement);
+    const hidden = matchMedia("(max-width: 810px)");
+    if (hidden.matches) {
+      hidden.addEventListener("change", () => new SakanaWidget(widget), { once: true });
+    } else {
+      new SakanaWidget(widget);
+    }
   }
 </script>

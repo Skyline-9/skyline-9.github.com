@@ -57,10 +57,9 @@ function projectTexture(geometry: BufferGeometry) {
 }
 
 // Subdivide the receding planes so the photograph stays registered across depth.
-function surface(a: Vector3, b: Vector3, c: Vector3, d: Vector3) {
+function surface(a: Vector3, b: Vector3, c: Vector3, d: Vector3, steps: number) {
   const positions: number[] = [],
     indices: number[] = [];
-  const steps = 36;
   for (let row = 0; row <= steps; row++) {
     const left = a.clone().lerp(d, row / steps),
       right = b.clone().lerp(c, row / steps);
@@ -84,17 +83,17 @@ function surface(a: Vector3, b: Vector3, c: Vector3, d: Vector3) {
   return geometry;
 }
 
-function buildStreet(scene: Scene, texture: Texture, near: Vector3[]) {
+function buildStreet(scene: Scene, texture: Texture, near: Vector3[], steps: number) {
   const plaster = new MeshLambertMaterial({ map: texture, side: DoubleSide });
 
   const rear = near.map(({ x, y }) => new Vector3(x, y, -22));
   near.forEach((corner, i) => {
     const next = (i + 1) % 4;
-    const wall = new Mesh(surface(corner, near[next], rear[next], rear[i]), plaster);
+    const wall = new Mesh(surface(corner, near[next], rear[next], rear[i], steps), plaster);
     wall.renderOrder = -3;
     scene.add(wall);
   });
-  const storefront = new Mesh(surface(rear[0], rear[1], rear[2], rear[3]), plaster);
+  const storefront = new Mesh(surface(rear[0], rear[1], rear[2], rear[3], 1), plaster);
   storefront.renderOrder = -3;
   scene.add(storefront);
 
@@ -266,43 +265,38 @@ function hangLamps(scene: Scene) {
   });
 }
 
-export async function attachAlley(street: HTMLElement) {
-  const photo = street.querySelector<HTMLElement>(".photo")!;
+export function attachAlley(
+  street: HTMLElement,
+  context: WebGL2RenderingContext,
+  compact: boolean
+) {
+  const framing = street.querySelector<HTMLElement>(".framing")!;
+  const photo = framing.querySelector<HTMLElement>(".photo")!;
   const canvas = photo.querySelector("canvas")!;
   const image = photo.querySelector<HTMLImageElement>(".street-image")!;
   const lettering = photo.querySelector<HTMLImageElement>(".sign-lettering")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  try {
-    await Promise.all([image.decode(), lettering.decode()]);
-  } catch {
-    return;
-  }
-
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
-  } catch {
-    // The original photograph is already visible when WebGL is unavailable.
-    return;
-  }
+  const maxWidth = compact ? 640 : 1200;
+  const frameInterval = 1000 / (compact ? 24 : 30);
+  const renderer = new WebGLRenderer({ canvas, context });
+  renderer.setScissorTest(true);
   const scene = new Scene();
   scene.background = new Color(0x11111b);
   const near = [world(0, 0, 3), world(1, 0, 3), world(1, 1, 3), world(0, 1, 3)];
   const artwork = document.createElement("canvas");
-  artwork.width = lettering.naturalWidth;
-  artwork.height = lettering.naturalHeight;
+  artwork.width = maxWidth;
+  artwork.height = Math.round(maxWidth / aspect);
   const brush = artwork.getContext("2d")!;
   brush.drawImage(image, 0, 0, artwork.width, artwork.height);
-  brush.drawImage(lettering, 0, 0);
+  brush.drawImage(lettering, 0, 0, artwork.width, artwork.height);
   const texture = new CanvasTexture(artwork);
   texture.colorSpace = SRGBColorSpace;
-  texture.needsUpdate = true;
   scene.add(new AmbientLight(0xffffff, 2.75));
   scene.add(new HemisphereLight(0xbad9ff, 0x34344b, 0.4));
   const sky = new DirectionalLight(0xb7ddff, 1.0);
   sky.position.set(-3, 6, 5);
   scene.add(sky);
-  const shopSigns = buildStreet(scene, texture, near);
+  const shopSigns = buildStreet(scene, texture, near, compact ? 18 : 36);
   const pendants = hangLamps(scene);
   const shadeSurfaces = pendants.map((_, i) => ({
     center: new Vector3(),
@@ -321,7 +315,7 @@ export async function attachAlley(street: HTMLElement) {
     shopSigns.map((sign) => sign.bounds),
     shadeSurfaces,
     [...shopSigns.map((sign) => sign.light), ...lampLights],
-    Math.min(460, Math.max(200, Math.round(photo.clientWidth * 0.55)))
+    Math.min(compact ? 240 : 460, Math.max(160, Math.round(photo.clientWidth * 0.55)))
   );
   rain.group.visible = !motion.matches;
   photo.addEventListener("pointermove", (event) => {
@@ -352,6 +346,7 @@ export async function attachAlley(street: HTMLElement) {
   });
   const controls = [...photo.querySelectorAll<HTMLButtonElement>("button.fixture")];
   let frame = 0,
+    timer = 0,
     last = 0,
     time = 0,
     visible = false,
@@ -360,48 +355,51 @@ export async function attachAlley(street: HTMLElement) {
   function paint(now: number) {
     frame = 0;
     if (!visible || document.hidden || lost) return;
-    if (last === 0 || now - last >= 30) {
-      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
-      last = now;
-      time += dt;
-      for (const lamp of pendants) {
-        lamp.speed += (-28 * lamp.angle - 3.2 * lamp.speed) * dt;
-        lamp.angle += lamp.speed * dt;
-        lamp.pendant.rotation.z = motion.matches
-          ? 0
-          : lamp.angle + 0.018 * Math.sin(time * 1.2 + lamp.phase);
-      }
-      for (const sign of shopSigns) {
-        const target = sign.power ? 1 : 0.065;
-        sign.brightness +=
-          (target - sign.brightness) * (motion.matches ? 1 : 1 - Math.exp(-dt * 12));
-        let emission = sign.brightness;
-        if (sign.flicker && sign.power && !motion.matches) {
-          const { duration, dip, interval } = sign.flicker;
-          const phase = (time - sign.nextDip) / duration;
-          if (phase >= 1) sign.nextDip = time + interval * (0.8 + Math.random() * 0.4);
-          else if (phase > 0) emission *= 1 - dip * Math.sin(Math.PI * phase) ** 2;
-        }
-        sign.face.color.setScalar(emission);
-        sign.light.intensity = emission * 0.65;
-      }
-      if (rain.group.visible) {
-        pendants.forEach((lamp, i) => {
-          lamp.shade.getWorldPosition(shadeSurfaces[i].center);
-          lamp.light.getWorldPosition(lampLights[i].position);
-          lampLights[i].intensity = lamp.light.intensity;
-        });
-        rain.update(dt);
-      }
-      renderer.render(scene, camera);
-      if (!photo.hasAttribute("data-rendered")) {
-        photo.dataset.rendered = "";
-        controls.forEach((button) => (button.hidden = false));
-      }
+    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
+    last = now;
+    time += dt;
+    for (const lamp of pendants) {
+      lamp.speed += (-28 * lamp.angle - 3.2 * lamp.speed) * dt;
+      lamp.angle += lamp.speed * dt;
+      lamp.pendant.rotation.z = motion.matches
+        ? 0
+        : lamp.angle + 0.018 * Math.sin(time * 1.2 + lamp.phase);
     }
-    if (!motion.matches) frame = requestAnimationFrame(paint);
+    for (const sign of shopSigns) {
+      const target = sign.power ? 1 : 0.065;
+      sign.brightness += (target - sign.brightness) * (motion.matches ? 1 : 1 - Math.exp(-dt * 12));
+      let emission = sign.brightness;
+      if (sign.flicker && sign.power && !motion.matches) {
+        const { duration, dip, interval } = sign.flicker;
+        const phase = (time - sign.nextDip) / duration;
+        if (phase >= 1) sign.nextDip = time + interval * (0.8 + Math.random() * 0.4);
+        else if (phase > 0) emission *= 1 - dip * Math.sin(Math.PI * phase) ** 2;
+      }
+      sign.face.color.setScalar(emission);
+      sign.light.intensity = emission * 0.65;
+    }
+    if (rain.group.visible) {
+      pendants.forEach((lamp, i) => {
+        lamp.shade.getWorldPosition(shadeSurfaces[i].center);
+        lamp.light.getWorldPosition(lampLights[i].position);
+        lampLights[i].intensity = lamp.light.intensity;
+      });
+      rain.update(dt);
+    }
+    renderer.render(scene, camera);
+    if (!photo.hasAttribute("data-rendered")) {
+      photo.dataset.rendered = "";
+      controls.forEach((button) => (button.hidden = false));
+    }
+    if (!motion.matches) {
+      const delay = Math.max(0, now + frameInterval - performance.now());
+      timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(paint);
+      }, delay);
+    }
   }
   function refresh() {
+    clearTimeout(timer);
     cancelAnimationFrame(frame);
     last = 0;
     if (visible && !document.hidden && !lost) frame = requestAnimationFrame(paint);
@@ -436,21 +434,40 @@ export async function attachAlley(street: HTMLElement) {
       });
     }
   }
-  new ResizeObserver(() => {
-    const width = Math.max(1, Math.min(1200, Math.round(photo.clientWidth * devicePixelRatio)));
-    renderer.setSize(width, Math.round(width / aspect), false);
+  function resize() {
+    const art = photo.getBoundingClientRect();
+    const crop = framing.getBoundingClientRect();
+    if (!art.width || !art.height) return;
+
+    const pixelRatio = compact ? Math.min(1.25, devicePixelRatio) : devicePixelRatio;
+    const width = Math.max(1, Math.min(maxWidth, Math.round(art.width * pixelRatio)));
+    const height = Math.round(width / aspect);
+    renderer.setSize(width, height, false);
+
+    // Keep the photograph's projection and skip shading the canvas outside the CSS crop.
+    const clipX = width / art.width;
+    const clipY = height / art.height;
+    const left = Math.floor(Math.max(0, crop.left - art.left) * clipX);
+    const right = Math.ceil(Math.min(art.width, crop.right - art.left) * clipX);
+    const bottom = Math.floor(Math.max(0, art.bottom - crop.bottom) * clipY);
+    const top = Math.ceil(Math.min(art.height, art.bottom - crop.top) * clipY);
+    renderer.setScissor(left, bottom, Math.max(0, right - left), Math.max(0, top - bottom));
     refresh();
-  }).observe(photo);
+  }
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(photo);
+  resizeObserver.observe(framing);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     refresh();
-  }).observe(street);
+  }).observe(framing);
   document.addEventListener("visibilitychange", refresh);
   motion.addEventListener("change", () => {
     rain.group.visible = !motion.matches;
     refresh();
   });
-  canvas.addEventListener("webglcontextlost", () => {
+  canvas.addEventListener("webglcontextlost", (event) => {
+    event.preventDefault();
     lost = true;
     delete photo.dataset.rendered;
     controls.forEach((button) => (button.hidden = true));
@@ -458,6 +475,6 @@ export async function attachAlley(street: HTMLElement) {
   });
   canvas.addEventListener("webglcontextrestored", () => {
     lost = false;
-    refresh();
+    resize();
   });
 }

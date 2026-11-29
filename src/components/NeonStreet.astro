@@ -2,7 +2,7 @@
 import { getImage } from "astro:assets";
 import type { GetImageResult } from "astro";
 import fogMirror from "../assets/images/alley-fog-mirror.webp";
-import lettering from "../assets/images/alley-sign-faces.webp?url";
+import lettering from "../assets/images/alley-sign-faces.webp";
 import { signs, lamps } from "../scripts/alley-fixtures";
 
 interface Props {
@@ -11,6 +11,14 @@ interface Props {
 
 const { image } = Astro.props;
 const fogImage = await getImage({ src: fogMirror, width: 800, format: "webp", quality: 70 });
+const signImage = await getImage({
+  src: lettering,
+  format: "webp",
+  quality: 80,
+  widths: [480, 720, lettering.width],
+  sizes: image.attributes.sizes,
+  loading: "eager",
+});
 const fixtures = [
   ...signs.map(({ name, outline, href }, index) => {
     const xs = outline.map(([x]) => x),
@@ -55,7 +63,14 @@ const fixtures = [
         alt=""
         draggable="false"
       />
-      <img class="sign-lettering" src={lettering} alt="" draggable="false" />
+      <img
+        {...signImage.attributes}
+        class="sign-lettering"
+        src={signImage.src}
+        srcset={signImage.srcSet.attribute}
+        alt=""
+        draggable="false"
+      />
       <canvas class="alley" aria-hidden="true"></canvas>
       {
         fixtures.map(({ name, href, type, index, x, y, w, h }) => {
@@ -88,9 +103,33 @@ const fixtures = [
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      import("../scripts/neon-alley").then(({ attachAlley }) => attachAlley(street));
+      void startAlley(street).catch(() => {
+        // The photograph and navigation links are available if the effects cannot start.
+      });
     });
     observer.observe(street);
+  }
+
+  async function startAlley(street: HTMLElement) {
+    const photo = street.querySelector<HTMLImageElement>(".street-image")!;
+    const lettering = street.querySelector<HTMLImageElement>(".sign-lettering")!;
+    await Promise.all([photo.decode(), lettering.decode()]);
+    // Paint the responsive artwork before allocating a WebGL context and compiling its shaders.
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+
+    const compact = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+    const canvas = street.querySelector("canvas")!;
+    const context = canvas.getContext("webgl2", {
+      antialias: !compact,
+      failIfMajorPerformanceCaveat: true,
+      powerPreference: "low-power",
+    });
+    if (!context) return;
+
+    const { attachAlley } = await import("../scripts/neon-alley");
+    attachAlley(street, context, compact);
   }
 </script>
 

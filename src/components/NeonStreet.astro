@@ -11,6 +11,7 @@ interface Props {
 
 const { image } = Astro.props;
 const fogImage = await getImage({ src: fogMirror, width: 800, format: "webp", quality: 70 });
+const mobileFogImage = await getImage({ src: fogMirror, width: 480, format: "webp", quality: 68 });
 const signImage = await getImage({
   src: lettering,
   format: "webp",
@@ -93,7 +94,11 @@ const fixtures = [
       }
     </div>
   </div>
-  <div class="fog-mirror" aria-hidden="true" style={`--fog-mirror-image: url("${fogImage.src}")`}>
+  <div
+    class="fog-mirror"
+    aria-hidden="true"
+    style={`--fog-mirror-image: url("${fogImage.src}"); --mobile-fog-mirror-image: url("${mobileFogImage.src}")`}
+  >
   </div>
 </div>
 
@@ -153,11 +158,12 @@ const fixtures = [
     inset: 0 auto 0 0;
     width: max(66%, calc(100% - 45svh));
     pointer-events: none;
+    --fog-image: var(--fog-mirror-image);
     --mirror-position: center;
     mask-image: linear-gradient(90deg, black 0% 54%, transparent 100%);
     background:
       linear-gradient(100deg, rgb(10 14 28 / 44%), rgb(14 18 31 / 23%)),
-      var(--fog-mirror-image) var(--mirror-position) / cover;
+      var(--fog-image) var(--mirror-position) / cover;
   }
   .photo {
     position: absolute;
@@ -244,7 +250,12 @@ const fixtures = [
       height: var(--hero-art-height);
     }
     .fog-mirror {
-      display: none;
+      inset: auto 0 0;
+      width: auto;
+      height: 36%;
+      --fog-image: var(--mobile-fog-mirror-image);
+      --mirror-position: center 63%;
+      mask-image: linear-gradient(0deg, black 25%, transparent);
     }
     .photo {
       width: clamp(66.667cqh, 100cqw, 160cqh);

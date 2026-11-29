@@ -239,29 +239,24 @@ const fixtures = [
     }
   }
   @media (max-width: 700px) {
-    .fog-mirror {
-      inset: 53% 0 0;
-      width: auto;
-      --mirror-position: center 63%;
-      mask-image: linear-gradient(0deg, black 38%, transparent 100%);
+    .street {
+      bottom: auto;
+      height: var(--hero-art-height);
     }
-    .framing {
-      bottom: 25%;
+    .fog-mirror {
+      display: none;
     }
     .photo {
-      width: max(100cqw, 66.667cqh);
+      width: clamp(66.667cqh, 100cqw, 160cqh);
       right: 50%;
-      top: 68%;
-      transform: translate(50%, -68%);
+      top: 50%;
+      transform: translate(50%, -48%);
     }
     .photo::after {
       background: none;
     }
-    .framing::after {
-      content: "";
-      position: absolute;
-      inset: 87% 0 0;
-      pointer-events: none;
+    .street::after {
+      height: 13%;
       background: linear-gradient(transparent, var(--night));
     }
   }

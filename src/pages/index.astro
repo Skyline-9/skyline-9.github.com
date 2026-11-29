@@ -16,7 +16,7 @@ const optimizedBackground = await getImage({
   format: "webp",
   quality: 80,
   widths: [480, 800, background.width],
-  sizes: "(max-width: 700px) max(100vw, 50vh), max(60vh, min(82vw, 85vh))",
+  sizes: "(max-width: 700px) min(100vw, 64svh, 35.2rem), max(60vh, min(82vw, 85vh))",
   priority: true,
 });
 ---

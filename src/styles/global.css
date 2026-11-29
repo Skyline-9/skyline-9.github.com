@@ -488,6 +488,12 @@ html {
   scroll-padding-top: calc(4.25rem + max(0.75rem, env(safe-area-inset-top)));
 }
 
+@media (max-width: 700px) {
+  html {
+    scroll-padding-top: max(1rem, env(safe-area-inset-top));
+  }
+}
+
 body {
   margin: 0;
   font-family: "Nunito Sans", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;

@@ -1,5 +1,6 @@
 ---
 import { BriefcaseIcon, CodeIcon, UserIcon } from "@phosphor-icons/react";
+import { siteConfig } from "../data/site";
 
 const navLinks = [
   { href: "#about", label: "About", Icon: UserIcon },
@@ -9,8 +10,13 @@ const navLinks = [
 ---
 
 <header id="header">
-  <nav aria-label="Page sections">
+  <nav aria-label="Portfolio navigation">
     <ul>
+      <li>
+        <a href="/" class="logo">
+          <img src="/favicon.png" alt={`${siteConfig.name} home`} width="32" height="32" />
+        </a>
+      </li>
       {
         navLinks.map(({ href, label, Icon }) => (
           <li>
@@ -26,7 +32,9 @@ const navLinks = [
 </header>
 
 <script>
-  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#header nav a"));
+  const navLinks = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('#header nav a[href^="#"]')
+  );
   const sections = navLinks.map((link) => document.getElementById(link.hash.slice(1)));
 
   function updateActiveNav() {
@@ -117,9 +125,20 @@ const navLinks = [
       color 160ms ease;
   }
 
+  .logo {
+    min-width: 2.75rem;
+    padding-inline: 0;
+  }
+
   a:hover,
   a:focus-visible {
     background-color: rgba(205, 214, 244, 0.12);
+  }
+
+  @media (max-width: 700px) {
+    header {
+      display: none;
+    }
   }
 
   a[aria-current="location"] {

@@ -753,6 +753,19 @@ ol {
   margin: 1rem 0 0;
 }
 
+/* Match section edges and leave room for the fixed page-section navigation. */
+.page-content {
+  --page-gutter: 1rem;
+  width: min(64rem, calc(100% - 2 * var(--page-gutter)));
+  margin-inline: auto;
+}
+
+@media (min-width: 1025px) {
+  .page-content {
+    --page-gutter: 7rem;
+  }
+}
+
 .app {
   display: block;
   text-align: center;

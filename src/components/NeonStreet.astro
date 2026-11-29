@@ -1,0 +1,219 @@
+---
+import lettering from "../assets/images/alley-sign-faces.webp?url";
+import { signs, lamps } from "../scripts/alley-fixtures";
+interface Props {
+  image: string;
+}
+const { image } = Astro.props;
+const fixtures = [
+  ...signs.map(({ name, outline, href }, index) => {
+    const xs = outline.map(([x]) => x),
+      ys = outline.map(([, y]) => y);
+    const x = Math.min(...xs),
+      y = Math.min(...ys);
+    return {
+      name,
+      href,
+      index,
+      type: "sign",
+      x,
+      y,
+      w: Math.max(...xs) - x,
+      h: Math.max(...ys) - y,
+    };
+  }),
+  ...lamps.map(({ name, u, v, radius, depth }, index) => {
+    const w = radius / (Math.tan(Math.PI / 6) * depth * (2 / 3));
+    return {
+      name,
+      href: undefined,
+      index,
+      type: "lamp",
+      x: u - w / 2,
+      y: v - w / 3,
+      w,
+      h: (w * 2) / 3,
+    };
+  }),
+];
+---
+
+<div class="street" data-neon-street>
+  <div class="framing">
+    <div class="photo">
+      <img class="street-image" src={image} alt="" fetchpriority="high" draggable="false" />
+      <img class="sign-lettering" src={lettering} alt="" draggable="false" />
+      <canvas class="alley" aria-hidden="true"></canvas>
+      {
+        fixtures.map(({ name, href, type, index, x, y, w, h }) => {
+          const style = `left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`;
+          return href ? (
+            <a class="fixture sign-link" href={href} aria-label={name} title={name} style={style} />
+          ) : (
+            <button
+              class="fixture"
+              type="button"
+              hidden
+              data-kind={type}
+              data-index={index}
+              aria-label={type === "lamp" ? `Nudge the ${name.toLowerCase()}` : name}
+              aria-pressed={type === "sign" ? "true" : undefined}
+              style={style}
+            />
+          );
+        })
+      }
+    </div>
+  </div>
+  <div class="fog-mirror" aria-hidden="true"></div>
+  <span class="hint">
+    {signs.filter((sign) => sign.href).map((sign) => <span>{sign.name}</span>)}
+  </span>
+</div>
+
+<script>
+  const street = document.querySelector<HTMLElement>("[data-neon-street]");
+  if (street) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import("../scripts/neon-alley").then(({ attachAlley }) => attachAlley(street));
+    });
+    observer.observe(street);
+  }
+</script>
+
+<style>
+  .street,
+  .framing,
+  canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .street {
+    --night: var(--ctp-mocha-crust);
+    background: var(--night);
+  }
+  .framing {
+    container-type: size;
+    overflow: hidden;
+  }
+  .fog-mirror {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: max(66%, calc(100% - 45svh));
+    pointer-events: none;
+    --mirror-position: center;
+    mask-image: linear-gradient(90deg, black 0% 54%, transparent 100%);
+    background:
+      linear-gradient(100deg, rgb(10 14 28 / 44%), rgb(14 18 31 / 23%)),
+      url("../assets/images/alley-fog-mirror.webp") var(--mirror-position) / cover;
+  }
+  .photo {
+    position: absolute;
+    right: 0;
+    top: 94%;
+    transform: translateY(-94%);
+    width: max(66.667cqh, min(82cqw, 94cqh));
+    aspect-ratio: 2 / 3;
+  }
+  .photo img,
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .sign-lettering {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  canvas {
+    pointer-events: none;
+  }
+  .alley {
+    visibility: hidden;
+  }
+  .photo[data-rendered] .alley {
+    visibility: visible;
+  }
+  .fixture {
+    position: absolute;
+    z-index: 1;
+    background: transparent;
+    border: 0;
+    border-radius: 2px;
+    cursor: pointer;
+    padding: 0;
+    min-width: 26px;
+    min-height: 26px;
+    touch-action: manipulation;
+  }
+  .sign-link:hover {
+    box-shadow: inset 0 0 12px rgb(224 247 255 / 32%);
+  }
+  .fixture:focus-visible {
+    outline: 2px solid var(--ctp-mocha-sky);
+    outline-offset: 2px;
+  }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--night), transparent 48%);
+  }
+  .street::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 8%;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--ctp-mocha-base));
+  }
+  .hint {
+    display: flex;
+    gap: 0.75rem;
+    position: absolute;
+    left: clamp(2rem, 8vw, 10rem);
+    bottom: 1.7rem;
+    z-index: 4;
+    pointer-events: none;
+    color: var(--ctp-mocha-subtext1);
+    font-size: 0.875rem;
+  }
+  @media (max-width: 700px) {
+    .fog-mirror {
+      inset: 53% 0 0;
+      width: auto;
+      --mirror-position: center 63%;
+      mask-image: linear-gradient(0deg, black 38%, transparent 100%);
+    }
+    .framing {
+      bottom: 25%;
+    }
+    .photo {
+      width: max(100cqw, 66.667cqh);
+      right: 50%;
+      top: 68%;
+      transform: translate(50%, -68%);
+    }
+    .photo::after {
+      background: none;
+    }
+    .framing::after {
+      content: "";
+      position: absolute;
+      inset: 87% 0 0;
+      pointer-events: none;
+      background: linear-gradient(transparent, var(--night));
+    }
+    .hint {
+      top: 1rem;
+      bottom: auto;
+      left: 1rem;
+      padding: 0.2rem 0.6rem;
+      background: rgb(12 16 30 / 80%);
+      border-radius: 3px;
+    }
+  }
+</style>

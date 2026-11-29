@@ -23,7 +23,7 @@ export const experiences: ExperienceItem[] = [
     altText: "T-Mobile logo",
     team: "IntentCX – Innovation Pod",
     description:
-      "Serving as Tech Lead for the Innovation Pod, driving technical architecture and development for IntentCX.",
+      "Lead the design and development of agentic AI workflows for IntentCX.",
     highlights: [
       "Tech Lead for the Innovation Pod under IntentCX, architecting agentic AI workflows and LLM-driven modeling systems.",
     ],
@@ -36,7 +36,7 @@ export const experiences: ExperienceItem[] = [
     altText: "TikTok logo",
     team: "Data Trust and Safety - Video Safety",
     description:
-      "Engineered backend services and data pipelines for video safety within the Data Trust and Safety organization.",
+      "Built backend services and real-time data pipelines for video safety.",
     highlights: [
       "Engineered backend infrastructure and real-time data pipelines for video trust and safety compliance.",
     ],
@@ -49,7 +49,7 @@ export const experiences: ExperienceItem[] = [
     altText: "Amazon Web Services logo",
     team: "CloudFront Platforms Team",
     description:
-      "Engineered distributed host inventory infrastructure and operator dashboards for the CloudFront Platforms team.",
+      "Improved the speed of a critical CloudFront endpoint by 47% using concurrency.",
     highlights: [
       "Redesigned CloudFront's worldwide host/server inventory system to be more resilient, performant, and scalable across tens of thousand worldwide locations.",
       "Improved critical endpoint speed by 47% using concurrency to eliminate timeout issues and increase service availability and host recovery abilities.",

@@ -1,25 +1,30 @@
 ---
-import Button from "./Button.astro";
+import NeonStreet from "./NeonStreet.astro";
+import { siteConfig } from "../data/site";
 
 interface Props {
-  bgImage?: string;
+  bgImage: string;
 }
 
 const { bgImage } = Astro.props;
 ---
 
 <div id="hero" class="hero-container">
-  <div class="environment" style={bgImage ? `background-image: url(${bgImage})` : undefined}></div>
-  <h1 class="hero glitch layers animate-scale-in" data-text="Richard Luo">
-    <span>Richard Luo</span>
-  </h1>
-  <p class="hero-subtitle animate-fade-in-up delay-300">
-    Tech Lead, Agentic AI | Senior AI Modeling Engineer
-  </p>
-  <div class="cta-wrapper animate-fade-in-up delay-500">
-    <Button href="#projects" label="View Research & Work" id="explore-button" />
+  <div class="page-content">
+    <div class="hero-copy">
+      <h1
+        class="hero glitch layers animate-scale-in"
+        aria-label={siteConfig.name}
+        data-text={siteConfig.name}
+      >
+        <span>{siteConfig.name}</span>
+      </h1>
+      <p class="hero-subtitle">{siteConfig.headline}</p>
+      <a href="#projects" class="work-link" id="explore-button">View Research &amp; Work</a>
+    </div>
   </div>
-  <a href="#about" class="scroll-down animate-fade-in-up delay-700" aria-label="Scroll down">
+  <NeonStreet image={bgImage} />
+  <a href="#about" class="scroll-down" aria-label="Scroll to About">
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="32"
@@ -34,29 +39,6 @@ const { bgImage } = Astro.props;
       <path d="M12 5v14M5 12l7 7 7-7"></path>
     </svg>
   </a>
-  <svg
-    class="waves"
-    xmlns="http://www.w3.org/2000/svg"
-    xmlns:xlink="http://www.w3.org/1999/xlink"
-    viewBox="0 24 150 28"
-    preserveAspectRatio="none"
-    shape-rendering="auto"
-  >
-    <defs>
-      <path
-        id="gentle-wave"
-        d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path>
-    </defs>
-    <g class="parallax">
-      <use xlink:href="#gentle-wave" x="48" y="0" fill="var(--ctp-mocha-base)" fill-opacity="0.7"
-      ></use>
-      <use xlink:href="#gentle-wave" x="48" y="3" fill="var(--ctp-mocha-base)" fill-opacity="0.5"
-      ></use>
-      <use xlink:href="#gentle-wave" x="48" y="5" fill="var(--ctp-mocha-base)" fill-opacity="0.3"
-      ></use>
-      <use xlink:href="#gentle-wave" x="48" y="7" fill="var(--ctp-mocha-base)"></use>
-    </g>
-  </svg>
 </div>
 
 <style>
@@ -459,147 +441,96 @@ const { bgImage } = Astro.props;
 
   .hero-container {
     position: relative;
-    padding: 220px 0 150px;
-    text-align: center;
-    background-color: var(--ctp-mocha-base);
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-height: clamp(36rem, 90svh, 64rem);
+    padding-block: 5rem;
+    text-align: left;
+    background: var(--ctp-mocha-crust);
   }
 
-  .environment {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    opacity: 0.5;
-    filter: blur(5px);
-    /* background image set via inline style for LCP optimization */
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    background-size: cover;
+  .hero-copy {
+    position: relative;
+    width: 46%;
+    pointer-events: none;
+  }
+
+  .hero {
+    margin: 0;
+    font-size: clamp(3rem, 6.7vw, 7rem);
+    letter-spacing: -0.045em;
+  }
+
+  .hero-subtitle,
+  .work-link,
+  .scroll-down {
+    position: relative;
+    z-index: 4;
   }
 
   .hero-subtitle {
+    max-width: 29ch;
+    margin: 1rem 0 2rem;
+    color: var(--ctp-mocha-subtext1);
+    font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .work-link {
+    display: inline-flex;
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--ctp-mocha-sapphire);
+    border-radius: 0.3rem;
+    color: var(--ctp-mocha-sky);
+    background: var(--ctp-mocha-crust);
     font-family: "Chakra Petch", sans-serif;
-    color: var(--ctp-mocha-rosewater);
-    font-size: clamp(20px, 5vw, 40px);
-    opacity: 0.8;
-    margin-bottom: 2rem;
+    pointer-events: auto;
   }
 
-  @media (min-width: 641px) {
-    .hero-subtitle {
-      margin-bottom: 3rem;
-      animation: slide 2s;
-    }
-
-    @keyframes slide {
-      0% {
-        margin-top: -100px;
-        margin-bottom: calc(3rem + 100px);
-        opacity: 0;
-      }
-      100% {
-        margin-top: 0;
-        margin-bottom: 3rem;
-        opacity: 0.7;
-      }
-    }
-  }
-
-  .cta-wrapper {
-    margin-bottom: 3rem;
-  }
-
-  /* Waves */
-  .waves {
-    position: absolute;
-    bottom: -6px;
-    left: 0;
-    width: 100%;
-    height: 15vh;
-    min-height: 100px;
-    max-height: 150px;
-    display: block;
-    transform: translateY(0);
-  }
-
-  .parallax > use {
-    animation: move-forever 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
-  }
-
-  .parallax > use:nth-child(1) {
-    animation-delay: -2s;
-    animation-duration: 7s;
-  }
-
-  .parallax > use:nth-child(2) {
-    animation-delay: -3s;
-    animation-duration: 10s;
-  }
-
-  .parallax > use:nth-child(3) {
-    animation-delay: -4s;
-    animation-duration: 13s;
-  }
-
-  .parallax > use:nth-child(4) {
-    animation-delay: -5s;
-    animation-duration: 20s;
-  }
-
-  @keyframes move-forever {
-    0% {
-      transform: translate3d(-90px, 0, 0);
-    }
-    100% {
-      transform: translate3d(85px, 0, 0);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .waves {
-      height: 40px;
-      min-height: 40px;
-    }
+  .work-link:hover,
+  .work-link:focus-visible {
+    background: var(--ctp-mocha-sky);
+    color: var(--ctp-mocha-crust);
   }
 
   .scroll-down {
     position: absolute;
-    bottom: 140px;
+    bottom: 1.4rem;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--ctp-mocha-subtext0);
-    opacity: 0.6;
-    transition: all 0.3s ease;
-    z-index: 10;
-    animation: bounce 2s infinite;
+    z-index: 4;
+    color: var(--ctp-mocha-subtext1);
+    padding: 0.4rem;
   }
 
-  .scroll-down:hover {
-    opacity: 1;
-    color: var(--ctp-mocha-peach);
-  }
+  @media (max-width: 700px) {
+    .hero-container {
+      align-items: end;
+      min-height: clamp(42rem, 94svh, 56rem);
+      padding-block: 4.75rem;
+    }
 
-  @keyframes bounce {
-    0%,
-    20%,
-    50%,
-    80%,
-    100% {
-      transform: translateX(-50%) translateY(0);
+    .hero-copy {
+      width: 100%;
     }
-    40% {
-      transform: translateX(-50%) translateY(-10px);
-    }
-    60% {
-      transform: translateX(-50%) translateY(-5px);
+
+    .hero-subtitle {
+      margin: 0.5rem 0 1rem;
     }
   }
 
-  @media (max-width: 768px) {
-    .scroll-down {
-      bottom: 80px;
+  @media (prefers-reduced-motion: reduce) {
+    .glitch,
+    .glitch span {
+      animation: none;
+    }
+    .glitch::before,
+    .glitch::after {
+      content: none;
+      animation: none;
     }
   }
 </style>

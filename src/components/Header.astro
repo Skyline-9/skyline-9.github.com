@@ -7,7 +7,7 @@ const navLinks = [
 ---
 
 <header id="header">
-  <nav>
+  <nav class="page-content">
     <a href="#" class="logo">
       <img src="/logo.svg" alt="Richard Luo logo" width="32" height="32" />
     </a>
@@ -82,7 +82,7 @@ const navLinks = [
     left: 0;
     right: 0;
     z-index: 100;
-    padding: 0.75rem 2rem;
+    padding-block: 0.75rem;
     background: var(--ctp-mocha-mantle);
     border-bottom: 1px solid transparent;
     transform: translateY(-100%);
@@ -97,8 +97,6 @@ const navLinks = [
   }
 
   nav {
-    max-width: 1200px;
-    margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -171,10 +169,6 @@ const navLinks = [
   }
 
   @media (max-width: 640px) {
-    header {
-      padding: 0.75rem 1rem;
-    }
-
     ul {
       gap: 1rem;
     }

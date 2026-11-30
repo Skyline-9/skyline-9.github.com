@@ -120,9 +120,7 @@ const navLinks = [
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;
-    transition:
-      background-color 160ms ease,
-      color 160ms ease;
+    transition: background-color 160ms ease;
   }
 
   .logo {
@@ -130,25 +128,18 @@ const navLinks = [
     padding-inline: 0;
   }
 
-  a:hover,
-  a:focus-visible {
+  a:not([aria-current="location"]):is(:hover, :focus-visible) {
     background-color: rgba(205, 214, 244, 0.12);
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: 700px), (hover: none) and (pointer: coarse) {
     header {
       display: none;
     }
   }
 
-  a[aria-current="location"] {
-    color: var(--ctp-mocha-peach);
-    background-color: rgba(250, 179, 135, 0.15);
-    box-shadow: inset 0 0 0 1px rgba(250, 179, 135, 0.26);
-  }
-
   a[aria-current="location"] span {
-    text-decoration: underline 2px;
+    text-decoration: underline var(--ctp-mocha-peach) 2px;
     text-underline-offset: 0.25em;
   }
 

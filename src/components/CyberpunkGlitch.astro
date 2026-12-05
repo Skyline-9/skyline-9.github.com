@@ -1,32 +1,57 @@
 ---
 import Button from "./Button.astro";
-import NeonStreet from "./NeonStreet.astro";
 import "../styles/hero-layout.css";
+import portraitMask from "../assets/images/daylight-portrait-mask.png?url";
 import { siteConfig } from "../data/site";
 import type { GetImageResult } from "astro";
 
 interface Props {
-  bgImage: GetImageResult;
+  portrait: GetImageResult;
 }
 
-const { bgImage } = Astro.props;
+const { portrait } = Astro.props;
+const nameParts = siteConfig.name.split(/\s+/);
+const portraitImageAttributes = {
+  ...portrait.attributes,
+  src: portrait.src,
+  srcset: portrait.srcSet.attribute,
+  alt: "",
+  draggable: "false" as const,
+};
 ---
 
-<div id="hero">
-  <div class="page-content">
-    <div class="hero-copy">
-      <h1
-        class="hero glitch layers animate-scale-in"
-        aria-label={siteConfig.name}
-        data-text={siteConfig.name}
-      >
-        <span>{siteConfig.name}</span>
-      </h1>
-      <p class="hero-subtitle">{siteConfig.headline}</p>
-      <Button href="#projects" label="View Research & Work" id="explore-button" />
+<section id="hero" aria-labelledby="hero-name">
+  <div class="hero-composition" style={`--portrait-mask: url("${portraitMask}")`}>
+    <img {...portraitImageAttributes} class="hero-portrait" />
+    <div class="hero-hud" aria-hidden="true">
+      <i class="hero-arc"></i>
+      <i class="hero-dots hero-dots--left"></i>
+      <i class="hero-dots hero-dots--right"></i>
+      <i class="hero-rule hero-rule--left"></i>
+      <i class="hero-rule hero-rule--right"></i>
+      <i class="hero-ticks"></i>
+      <i class="hero-crosshair"></i>
     </div>
+    <h1 id="hero-name" aria-label={siteConfig.name}>
+      {
+        nameParts.map((word) => (
+          <span class="hero-word glitch layers" data-text={word} aria-hidden="true">
+            <span>{word}</span>
+          </span>
+        ))
+      }
+    </h1>
+    <img
+      {...portraitImageAttributes}
+      class="hero-portrait hero-portrait--foreground"
+      decoding="async"
+      fetchpriority="auto"
+    />
   </div>
-  <NeonStreet image={bgImage} />
+  <div class="hero-copy">
+    <p class="hero-subtitle">{siteConfig.headline}</p>
+    <Button href="#projects" label="View Research & Work" id="explore-button" glitch />
+  </div>
   <a href="#about" class="scroll-down" aria-label="Scroll to About">
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -42,21 +67,21 @@ const { bgImage } = Astro.props;
       <path d="M12 5v14M5 12l7 7 7-7"></path>
     </svg>
   </a>
-</div>
+</section>
 
 <style>
-  .hero {
-    font-size: clamp(40px, 10vw, 100px);
-    line-height: 1;
-    display: inline-block;
-    color: var(--ctp-mocha-text);
-    z-index: 2;
-    filter: drop-shadow(0 1px 3px);
+  .hero-word {
+    color: #f1f4ff;
     font-family: "Chakra Petch", sans-serif;
-  }
-
-  .layers {
-    position: relative;
+    font-weight: 600;
+    white-space: nowrap;
+    isolation: isolate;
+    text-shadow:
+      -1.6px 0 #ff476b,
+      1.6px 0 #499cff,
+      -4px 0 13px #ff214b88,
+      4px 0 17px #247affb0,
+      0 2px 5px #091424;
   }
 
   .layers::before,
@@ -70,17 +95,15 @@ const { bgImage } = Astro.props;
   .layers::before {
     top: 10px;
     left: 15px;
-    color: var(--ctp-mocha-red);
+    color: #ff4f6b;
+    text-shadow: 0 0 6px #ff335f;
   }
 
   .layers::after {
     top: 5px;
     left: -10px;
-    color: var(--ctp-mocha-blue);
-  }
-
-  .paths {
-    animation: paths 5s step-end infinite;
+    color: #488fff;
+    text-shadow: 0 0 7px #3579ff;
   }
 
   @keyframes paths {
@@ -329,11 +352,6 @@ const { bgImage } = Astro.props;
     }
   }
 
-  .movement {
-    position: relative;
-    animation: movement 8s step-end infinite;
-  }
-
   @keyframes movement {
     0% {
       top: 0;
@@ -355,10 +373,6 @@ const { bgImage } = Astro.props;
       top: 10px;
       left: 5px;
     }
-  }
-
-  .opacity {
-    animation: opacity 5s step-end infinite;
   }
 
   @keyframes opacity {
@@ -388,10 +402,6 @@ const { bgImage } = Astro.props;
     93% {
       opacity: 0;
     }
-  }
-
-  .font {
-    animation: font 7s step-end infinite;
   }
 
   @keyframes font {
@@ -442,47 +452,7 @@ const { bgImage } = Astro.props;
       movement 8s step-end infinite;
   }
 
-  .hero {
-    margin: 0;
-    font-size: clamp(3rem, 6.7vw, 7rem);
-    letter-spacing: -0.045em;
-  }
-
-  .hero-subtitle,
-  .scroll-down {
-    position: relative;
-    z-index: 4;
-  }
-
-  .hero-subtitle {
-    max-width: 29ch;
-    color: var(--ctp-mocha-subtext1);
-    font-size: clamp(1.05rem, 1.65vw, 1.45rem);
-    line-height: 1.45;
-    text-wrap: balance;
-  }
-
-  .hero-copy :global(#explore-button) {
-    z-index: 4;
-    pointer-events: auto;
-  }
-
-  .hero-copy :global(#explore-button:focus-visible) {
-    outline: 2px solid var(--ctp-mocha-text);
-    outline-offset: 4px;
-  }
-
-  .scroll-down {
-    color: var(--ctp-mocha-subtext1);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .hero-copy :global(#explore-button:hover),
-    .hero-copy :global(#explore-button::before) {
-      animation: none;
-      transition: none;
-    }
-
     .glitch,
     .glitch span {
       animation: none;

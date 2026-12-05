@@ -1,140 +1,312 @@
 #hero {
-  --hero-background: var(--ctp-mocha-crust);
-  --alley-render-quality: standard;
+  --hero-background: #101927;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  display: grid;
-  align-items: center;
-  min-height: clamp(36rem, 90svh, 64rem);
-  padding-block: 5rem;
-  text-align: left;
+  container-type: size;
+  height: 100svh;
+  min-height: 32rem;
+  color: #f3f6fc;
+  text-align: center;
   background: var(--hero-background);
 }
 
-#hero .hero-copy {
-  position: relative;
-  width: 46%;
+#hero::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 32%;
+  pointer-events: none;
+  background: linear-gradient(0deg, #0c1324e0, #10172788 64%, transparent);
+}
+
+/* The image, lettering, and silhouette share the same coordinates at every crop. */
+.hero-composition {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.68cqh);
+  aspect-ratio: 1672 / 941;
+  transform: translate(-50%, -50%);
+  isolation: isolate;
+}
+
+.hero-hud,
+.hero-portrait,
+#hero-name {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   pointer-events: none;
 }
 
+.hero-portrait {
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.84) saturate(0.95);
+}
+
+.hero-portrait--foreground {
+  display: none;
+}
+
+@supports (mask-image: linear-gradient(black, transparent)) {
+  .hero-portrait--foreground {
+    display: block;
+    z-index: 2;
+    mask: var(--portrait-mask) center / 100% 100% no-repeat;
+  }
+}
+
+#hero-name {
+  z-index: 1;
+}
+
+#hero .hero-word {
+  position: absolute;
+  font-size: min(10.6cqw, 19cqh);
+  line-height: 0.91;
+  letter-spacing: -0.055em;
+  text-align: left;
+  transform: translateY(-50%);
+}
+
+.hero-word:first-child {
+  top: 40.5%;
+  right: 58.5%;
+}
+
+.hero-word:last-child {
+  top: 50.5%;
+  left: 60.85%;
+}
+
+.hero-hud i {
+  position: absolute;
+}
+
+.hero-arc {
+  top: 48%;
+  left: 50%;
+  width: 40%;
+  aspect-ratio: 1;
+  border: 1.5px solid #cbe6ec86;
+  border-right-color: #dba34e55;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(-38deg);
+}
+
+.hero-arc::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 1px dashed #c5dbe54d;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-radius: 50%;
+}
+
+.hero-dots {
+  background: radial-gradient(circle at center, #c8eef5ba 1.3px, transparent 1.6px) 0 0 / 11px 11px;
+}
+
+.hero-dots--left {
+  top: 21%;
+  left: 13%;
+  width: 8%;
+  height: 7%;
+}
+
+.hero-dots--right {
+  top: 65%;
+  right: 12%;
+  width: 7%;
+  height: 6%;
+  opacity: 0.7;
+}
+
+.hero-rule {
+  width: 22%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d7e5eb80);
+}
+
+.hero-rule::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #c6e7efab;
+  transform: translateY(-50%);
+}
+
+.hero-rule--left {
+  top: 32%;
+  left: 0;
+}
+
+.hero-rule--right {
+  top: 72%;
+  right: 0;
+  transform: rotate(180deg);
+}
+
+.hero-ticks {
+  top: 68%;
+  left: 18%;
+  width: 5.5%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #fac16f9c 0 1px, transparent 1px 6px);
+}
+
+.hero-crosshair {
+  top: 60%;
+  left: 22%;
+  width: 13px;
+  height: 1px;
+  background: #c9e8ed9c;
+}
+
+.hero-crosshair::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  width: 1px;
+  height: 13px;
+  background: inherit;
+  transform: translateY(-50%);
+}
+
+#hero .hero-copy {
+  position: absolute;
+  z-index: 2;
+  bottom: 3.5%;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 3rem);
+  transform: translateX(-50%);
+}
+
 #hero .hero-subtitle {
-  margin: 1rem 0 2rem;
+  max-width: 50ch;
+  margin: 0 auto 0.9rem;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.45;
+  text-shadow: 0 1px 4px #182031;
+  text-wrap: balance;
 }
 
 #hero .scroll-down {
   position: absolute;
-  inset: auto auto 1.4rem 50%;
-  transform: translateX(-50%);
-  padding: 0.4rem;
+  z-index: 2;
+  right: 3%;
+  bottom: 2%;
+  padding: 6px;
+  color: inherit;
+  line-height: 0;
 }
 
-#hero .street,
-#hero .framing {
-  position: absolute;
-  inset: 0;
+#hero .scroll-down:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
-#hero .framing {
-  container-type: size;
-  overflow: hidden;
-}
-
-#hero .photo {
-  position: absolute;
-  aspect-ratio: 2 / 3;
-}
-
-#hero .fog-mirror {
-  --fog-image: var(--fog-mirror-image);
-  --mirror-position: center;
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  pointer-events: none;
-  mask-image: linear-gradient(90deg, black 54%, transparent);
-  background:
-    linear-gradient(100deg, rgb(10 14 28 / 44%), rgb(14 18 31 / 23%)),
-    var(--fog-image) var(--mirror-position) / cover;
-}
-
-#hero .street::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: auto 0 0;
-  height: 8%;
-  background: linear-gradient(transparent, var(--ctp-mocha-base));
-}
-
-@media (width > 700px) {
-  #hero .street {
-    background: radial-gradient(ellipse at 18% 45%, rgb(14 31 50 / 78%), transparent 43%);
+@media (max-aspect-ratio: 1/1) {
+  #hero::after {
+    height: 17%;
+    background: linear-gradient(transparent, #0c1423a1);
   }
 
-  #hero .photo {
-    /* Limit vertical zoom to fit more of the street below the signs. */
-    inset: auto 0 0 auto;
-    width: 60%;
-    height: clamp(100cqh, 90cqw, 195cqh);
-    transform: translateY(max(0px, calc(70% - 100cqh)));
-    mask-image: linear-gradient(90deg, transparent, black min(2cqw, 2.5rem));
+  .hero-composition {
+    top: 0;
+    width: max(100cqw, 147.48cqh);
+    transform: translateX(-50%);
   }
 
-  #hero .fog-mirror {
-    mask-image: linear-gradient(90deg, transparent, black 16% 35%, transparent);
+  .hero-composition::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    inset: 84% 0 -1px;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--hero-background));
   }
-}
 
-@media (pointer: coarse) {
-  #hero {
-    --alley-render-quality: compact;
+  #hero .hero-word:first-child {
+    top: 24.6%;
+    right: calc(50% - 11cqw);
+    font-size: min(15.2cqw, 9.7cqh);
   }
-}
 
-@media (max-width: 700px) {
-  #hero {
-    --alley-render-quality: compact;
-    --hero-art-height: min(40svh, 22rem);
-    min-height: 0;
-    padding-block: calc(var(--hero-art-height) + 0.5rem) 3.75rem;
+  #hero .hero-word:last-child {
+    top: 57.8%;
+    left: min(58.1%, 50% + 26cqw);
+    font-size: min(13cqw, 8.7cqh);
+  }
+
+  .hero-arc {
+    top: 43%;
+    width: min(95cqw, 42%);
+  }
+
+  .hero-dots--left {
+    top: 11%;
+    left: calc(50% - 41cqw);
+    width: 12cqw;
+    height: 4%;
+  }
+
+  .hero-dots--right {
+    top: 63%;
+    right: calc(50% - 44cqw);
+    width: 9cqw;
+    height: 4%;
+  }
+
+  .hero-rule--left {
+    top: 21%;
+  }
+
+  .hero-rule--right {
+    top: 64%;
+  }
+
+  .hero-ticks {
+    top: 62%;
+    left: calc(50% - 43cqw);
+    width: 10cqw;
+  }
+
+  .hero-crosshair {
+    top: 41%;
+    left: calc(50% - 43cqw);
   }
 
   #hero .hero-copy {
-    width: 100%;
+    bottom: 4%;
   }
 
   #hero .hero-subtitle {
-    margin: 0.5rem 0 1rem;
+    max-width: 38ch;
+    margin-bottom: 0.55rem;
+  }
+}
+
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  #hero {
+    min-height: 23rem;
   }
 
-  #hero .scroll-down {
-    bottom: 0.4rem;
+  #hero .hero-copy {
+    bottom: 2.8rem;
   }
+}
 
-  /* The photo crop and the fog behind the copy share an edge but size independently. */
-  #hero .framing {
-    bottom: auto;
-    height: var(--hero-art-height);
-    mask-image: linear-gradient(black calc(100% - min(3rem, 18%)), transparent);
-  }
-
-  #hero .photo {
-    inset: 50% 50% auto auto;
-    width: clamp(66.667cqh, 100cqw, 160cqh);
-    transform: translate(50%, -48%);
-  }
-
-  #hero .fog-mirror {
-    --fog-image: var(--mobile-fog-mirror-image);
-    --mirror-position: center 63%;
-    inset: calc(var(--hero-art-height) - min(4rem, 24%)) 0 0;
-    width: auto;
-    mask-image: linear-gradient(0deg, black 70%, transparent);
-  }
-
-  #hero .street::after {
-    height: 13%;
-    background: linear-gradient(transparent, var(--hero-background));
+@media (max-width: 360px) {
+  #hero .hero-copy {
+    bottom: 3.75rem;
   }
 }

@@ -4,14 +4,34 @@ interface Props {
   label: string;
   id?: string;
   target?: string;
+  glitch?: boolean;
 }
 
-const { href, label, id, target = href.startsWith("#") ? undefined : "_blank" } = Astro.props;
+const {
+  href,
+  label,
+  id,
+  glitch,
+  target = href.startsWith("#") ? undefined : "_blank",
+} = Astro.props;
 const rel = target === "_blank" ? "noopener noreferrer" : undefined;
 ---
 
-<a class="scifi-button" id={id} href={href} target={target} rel={rel}>
+<a
+  class:list={["scifi-button", { "scifi-button--glitch": glitch }]}
+  id={id}
+  href={href}
+  target={target}
+  rel={rel}
+>
   {label}
+  {
+    glitch && (
+      <span class="glitch-label" aria-hidden="true">
+        {label}
+      </span>
+    )
+  }
 </a>
 
 <style>
@@ -103,6 +123,72 @@ const rel = target === "_blank" ? "noopener noreferrer" : undefined;
   @media (max-width: 641px) {
     .scifi-button {
       margin-top: 1rem;
+    }
+  }
+
+  .scifi-button--glitch {
+    margin: 0;
+    background-color: #79cbef;
+    color: #102136;
+    font:
+      600 0.95rem/1.5 "Chakra Petch",
+      sans-serif;
+    box-shadow:
+      -2px 0 #ff517b,
+      2px 0 #427eff,
+      0 0 16px #2d99cc72;
+  }
+
+  .scifi-button--glitch:focus-visible {
+    outline: 2px solid var(--ctp-mocha-text);
+    outline-offset: 4px;
+  }
+
+  .scifi-button--glitch:hover {
+    color: #102136;
+    animation: none;
+  }
+
+  .glitch-label {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    pointer-events: none;
+    background: #79cbef;
+    text-shadow:
+      -2px 0 #ff2859,
+      2px 0 #0671ff;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scifi-button--glitch:is(:hover, :focus-visible) .glitch-label {
+      display: grid;
+      animation: cta-slice 0.38s steps(1) both;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scifi-button--glitch::before {
+      transition: none;
+    }
+  }
+
+  @keyframes cta-slice {
+    0% {
+      clip-path: inset(25% 0 50%);
+      transform: translateX(4px);
+    }
+    35% {
+      clip-path: inset(56% 0 20%);
+      transform: translateX(-4px);
+    }
+    72% {
+      clip-path: inset(15% 0 66%);
+      transform: translateX(2px);
+    }
+    100% {
+      clip-path: inset(100% 0 0);
     }
   }
 </style>

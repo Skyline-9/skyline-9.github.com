@@ -9,14 +9,18 @@ import Projects from "../components/Projects.astro";
 import Footer from "../components/Footer.astro";
 import SakanaWidget from "../components/SakanaWidget.astro";
 import { getImage } from "astro:assets";
-import background from "../assets/images/background.webp";
+import portrait from "../assets/images/daylight-portrait.webp";
 
 const optimizedBackground = await getImage({
-  src: background,
+  src: portrait,
   format: "webp",
-  quality: 80,
-  widths: [480, 800, background.width],
-  sizes: "(max-width: 700px) min(100vw, 64svh, 35.2rem), 60vw",
+  quality: 88,
+  widths: [800, 1200, portrait.width],
+  sizes: [
+    "(max-aspect-ratio: 1/1) max(100vw, 147.48svh, 47.2rem)",
+    "(max-height: 520px) max(100vw, 177.68svh, 41rem)",
+    "max(100vw, 177.68svh)",
+  ].join(", "),
   priority: true,
 });
 ---
@@ -25,7 +29,7 @@ const optimizedBackground = await getImage({
   <Header />
   <ScrollIndicator />
   <main class="app">
-    <CyberpunkGlitch bgImage={optimizedBackground} />
+    <CyberpunkGlitch portrait={optimizedBackground} />
     <IntroCard />
     <ExperienceTimeline />
     <Projects />

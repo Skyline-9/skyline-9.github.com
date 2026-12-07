@@ -484,8 +484,9 @@
 }
 
 html {
+  --desktop-nav-top: max(1.25rem, env(safe-area-inset-top));
   scroll-behavior: smooth;
-  scroll-padding-top: calc(4.25rem + max(0.75rem, env(safe-area-inset-top)));
+  scroll-padding-top: calc(4.25rem + var(--desktop-nav-top));
 }
 
 @media (max-width: 700px), (hover: none) and (pointer: coarse) {

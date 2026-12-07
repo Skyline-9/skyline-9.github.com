@@ -65,7 +65,7 @@ const navLinks = [
 <style>
   header {
     position: fixed;
-    inset: max(0.75rem, env(safe-area-inset-top)) 0 auto;
+    inset: var(--desktop-nav-top) 0 auto;
     z-index: 100;
     display: flex;
     justify-content: center;
@@ -74,28 +74,67 @@ const navLinks = [
   }
 
   nav {
-    --glass-tint: var(--ctp-mocha-mantle);
+    --glass-tint: rgb(13 22 37 / 92%);
+    --corner-cut: 13px;
+    --inner-cut: calc(var(--corner-cut) + 0.5px);
 
+    position: relative;
+    isolation: isolate;
     pointer-events: auto;
-    padding: 0.25rem;
-    border: 1px solid rgba(205, 214, 244, 0.24);
-    border-radius: 999px;
-    background:
-      radial-gradient(ellipse at 28% 0%, rgba(205, 214, 244, 0.2), transparent 66%),
-      radial-gradient(ellipse at 94% 100%, rgba(116, 199, 236, 0.15), transparent 57%),
-      var(--glass-tint);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.38),
-      inset 0 -1px 2px rgba(180, 190, 254, 0.18),
-      0 4px 20px rgba(17, 17, 27, 0.4);
+    padding: 0.25rem 0.55rem;
+  }
+
+  /* Clip the glass and rim so the links retain their full keyboard focus outlines. */
+  nav::before,
+  nav::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  nav::before {
+    z-index: -1;
+    background: linear-gradient(174deg, #7597ad25, transparent 65%), var(--glass-tint);
+    clip-path: polygon(
+      var(--corner-cut) 0,
+      100% 0,
+      100% calc(100% - var(--corner-cut)),
+      calc(100% - var(--corner-cut)) 100%,
+      0 100%,
+      0 var(--corner-cut)
+    );
+  }
+
+  nav::after {
+    background: linear-gradient(112deg, #91dfff, #bed6e379 32%, #bed6e36b 78%, #ffc38b);
+    clip-path: polygon(
+      evenodd,
+      var(--corner-cut) 0,
+      100% 0,
+      100% calc(100% - var(--corner-cut)),
+      calc(100% - var(--corner-cut)) 100%,
+      0 100%,
+      0 var(--corner-cut),
+      var(--corner-cut) 0,
+      var(--inner-cut) 1px,
+      1px var(--inner-cut),
+      1px calc(100% - 1px),
+      calc(100% - var(--inner-cut)) calc(100% - 1px),
+      calc(100% - 1px) calc(100% - var(--inner-cut)),
+      calc(100% - 1px) 1px,
+      var(--inner-cut) 1px
+    );
   }
 
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     nav {
-      --glass-tint: color-mix(in srgb, var(--ctp-mocha-crust) 78%, transparent);
+      --glass-tint: rgb(13 22 37 / 71%);
+    }
 
-      -webkit-backdrop-filter: blur(10px) saturate(150%);
-      backdrop-filter: blur(10px) saturate(150%);
+    nav::before {
+      -webkit-backdrop-filter: blur(12px) saturate(145%);
+      backdrop-filter: blur(12px) saturate(145%);
     }
   }
 
@@ -108,13 +147,14 @@ const navLinks = [
   }
 
   a {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.375rem;
     min-height: 2.75rem;
     padding-inline: clamp(0.5rem, 2.2vw, 1rem);
-    border-radius: 999px;
+    border-radius: 2px;
     color: var(--ctp-mocha-text);
     font-family: "Chakra Petch", sans-serif;
     font-size: 0.875rem;
@@ -123,13 +163,18 @@ const navLinks = [
     transition: background-color 160ms ease;
   }
 
+  a svg {
+    color: var(--ctp-mocha-sapphire);
+  }
+
   .logo {
     min-width: 2.75rem;
     padding-inline: 0;
   }
 
-  a:not([aria-current="location"]):is(:hover, :focus-visible) {
-    background-color: rgba(205, 214, 244, 0.12);
+  a:is(:hover, :focus-visible) {
+    color: white;
+    background-color: rgb(119 198 233 / 12%);
   }
 
   @media (max-width: 700px), (hover: none) and (pointer: coarse) {
@@ -140,7 +185,7 @@ const navLinks = [
 
   a[aria-current="location"] span {
     text-decoration: underline var(--ctp-mocha-peach) 2px;
-    text-underline-offset: 0.25em;
+    text-underline-offset: 0.34em;
   }
 
   a:focus-visible {
